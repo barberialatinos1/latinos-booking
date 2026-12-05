@@ -107,7 +107,9 @@ let services = [];
 let selectedService = null;
 let selectedSlot = null;
 let slotRows = [];
-let loadingSlots = false;\nlet bookingRecord = null;\nlet selectedPaymentPct = 30;
+let loadingSlots = false;
+let bookingRecord = null;
+let selectedPaymentPct = 30;
 
 const fmt = n => "$" + Number(n).toLocaleString("es-CO") + " COP";
 const servicesEl = document.getElementById("services");
