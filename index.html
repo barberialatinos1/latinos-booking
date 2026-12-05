@@ -171,7 +171,7 @@ async function loadSlots() {
   loadingSlots = true;
   slotsEl.innerHTML = '<p class="note">Consultando disponibilidad…</p>';
   renderSummary();
-  const { data, error } = await db.rpc("create_booking_with_access", {
+  const { data, error } = await db.rpc("get_available_slots", {
     p_barber_id: barber.id,
     p_service_id: selectedService.id,
     p_date: date.value
@@ -224,7 +224,7 @@ async function createBooking() {
   if (!name || !phone) { toast("Completa tu nombre y WhatsApp."); return; }
   if (!selectedService || !selectedSlot) { toast("Selecciona un servicio, fecha y horario disponible."); return; }
   setBusy(true, "REGISTRANDO CITA…");
-  db.rpc("create_booking_with_access", {
+  const { data, error } = await db.rpc("create_booking_with_access", {
     p_barber_id: barber.id,
     p_service_id: selectedService.id,
     p_date: date.value,
