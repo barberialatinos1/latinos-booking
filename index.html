@@ -148,7 +148,7 @@ async function loadServices() {
   if (error) {
     servicesEl.innerHTML = '<p class="note">No pudimos cargar los servicios. Intenta recargar la página.</p>';
     console.error(error);
-    toast("No fue posible cargar los servicios.");
+  toast("Error al cargar servicios: " + error.message);
     return;
   }
   services = data || [];
