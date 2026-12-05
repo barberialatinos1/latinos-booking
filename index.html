@@ -24,6 +24,8 @@ input{width:100%;padding:13px;border:1px solid #3b4047;border-radius:10px;backgr
 .note{font-size:11px;line-height:1.6;color:#888f98}.hidden{display:none!important}.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);opacity:0;transition:.25s;background:#171d20;border:1px solid var(--cyan);padding:13px 17px;border-radius:10px;width:max-content;max-width:90%;font-size:13px}.toast.show{opacity:1;transform:translate(-50%,0)}
 footer{text-align:center;padding:24px 0 35px;color:#777e87;font-size:11px;letter-spacing:.08em}
 @media(max-width:420px){.panel{padding:16px}.slots{grid-template-columns:repeat(3,1fr)}.logo{width:120px}.grid{gap:8px}}
+
+.payment-options{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.payment-choice{background:#0b0d10;border:1px solid #363b42;border-radius:10px;color:white;padding:13px 6px;cursor:pointer}.payment-choice.active{border-color:var(--cyan);background:#102023}.payment-choice b{display:block;font-size:17px}.payment-choice small{color:var(--muted)}.paybox{border:1px solid #35585a;background:#0d1719;border-radius:12px;padding:16px;margin-top:14px}.paybox h3{margin:0 0 8px;font-size:16px}.paybox .btn{display:block;width:100%;margin:9px 0;text-align:center;text-decoration:none}.paybox input,.paybox select{margin:7px 0 12px}.statusline{font-size:12px;color:#c6dadd;line-height:1.6}
 </style>
 </head>
 <body>
@@ -58,9 +60,35 @@ footer{text-align:center;padding:24px 0 35px;color:#777e87;font-size:11px;letter
 <h2 class="step-title"><span class="step-no">✓</span> Resumen de tu cita</h2>
 <div class="summary" id="summary"></div>
 <div class="actions"><button class="btn primary" id="confirm" type="button" disabled>CONFIRMAR RESERVA</button></div>
-<p class="note">Tu solicitud quedará registrada como pendiente. El anticipo se coordinará por separado; esta página todavía no procesa pagos.</p>
+<p class="note">Selecciona cuánto deseas adelantar. La cita se confirmará cuando la barbería verifique el pago.</p>
 </section>
 </main>
+
+<section class="panel hidden" id="paymentPanel">
+<h2 class="step-title"><span class="step-no">5</span> Realiza tu pago</h2>
+<div class="summary" id="paymentSummary"></div>
+<div class="payment-options" id="paymentOptions">
+<button type="button" class="payment-choice active" data-pct="30"><b>30%</b><small>Anticipo</small></button>
+<button type="button" class="payment-choice" data-pct="50"><b>50%</b><small>Mitad</small></button>
+<button type="button" class="payment-choice" data-pct="100"><b>100%</b><small>Completo</small></button>
+</div>
+<div class="paybox">
+<h3>1. Paga por Nequi / Wompi</h3>
+<p class="statusline">Elige el porcentaje y verifica que el valor que ingreses en el enlace coincida con el valor calculado aquí.</p>
+<a class="btn primary" id="wompiLink" href="https://checkout.nequi.wompi.co/l/LRFCpP" target="_blank" rel="noopener">ABRIR PAGO NEQUI / WOMPI</a>
+<h3>2. Adjunta el comprobante</h3>
+<label class="label" for="actualAmount">¿Cuánto pagaste realmente? (COP)</label>
+<input id="actualAmount" type="number" min="1" step="1" placeholder="Ej. 12000">
+<label class="label" for="paymentMethod">Medio utilizado</label>
+<select id="paymentMethod"><option value="wompi">Nequi Negocios / Wompi</option><option value="nequi">Transferencia Nequi</option><option value="transferencia">Transferencia bancaria</option></select>
+<label class="label" for="receiptFile">Foto o captura del comprobante (máx. 5 MB)</label>
+<input id="receiptFile" type="file" accept="image/jpeg,image/png,image/webp">
+<button class="btn primary" id="sendReceipt" type="button">ENVIAR COMPROBANTE</button>
+<p class="note">El sistema registra el valor declarado y el comprobante para revisión. No interpreta automáticamente la imagen ni confirma que el dinero haya llegado. La barbería verificará el pago antes de confirmar tu cita.</p>
+<div id="receiptResult" class="statusline" aria-live="polite"></div>
+</div>
+<div class="actions"><a class="btn" id="whatsappConfirm" target="_blank" rel="noopener">ENVIAR RESUMEN POR WHATSAPP</a></div>
+</section>
 <footer>LATINOS BOOKING · CL. 17A NORTE #6-64 · GRANADA, CALI</footer>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -79,7 +107,7 @@ let services = [];
 let selectedService = null;
 let selectedSlot = null;
 let slotRows = [];
-let loadingSlots = false;
+let loadingSlots = false;\nlet bookingRecord = null;\nlet selectedPaymentPct = 30;
 
 const fmt = n => "$" + Number(n).toLocaleString("es-CO") + " COP";
 const servicesEl = document.getElementById("services");
@@ -211,10 +239,10 @@ function renderSummary() {
     summary.textContent = "Cargando catálogo de servicios…";
     return;
   }
-  const deposit = Math.ceil(Number(selectedService.price_cop) * 0.30);
+  const deposit = Math.ceil(Number(selectedService.price_cop) * selectedPaymentPct / 100);
   const dateLabel = date.value || "Sin seleccionar";
   const timeLabel = selectedSlot ? selectedSlot.time : "Sin seleccionar";
-  summary.innerHTML = `Barbero: <b>${barber.name}</b><br>Servicio: <b>${selectedService.name}</b><br>Fecha: <b>${dateLabel}</b><br>Hora: <b>${timeLabel}</b><br>Duración: <b>${selectedService.duration_minutes} minutos</b><br><br>Precio: <b>${fmt(selectedService.price_cop)}</b><br>Anticipo estimado (30%): <b>${fmt(deposit)}</b><br>Saldo: <b>${fmt(Number(selectedService.price_cop)-deposit)}</b>`;
+  summary.innerHTML = `Barbero: <b>${barber.name}</b><br>Servicio: <b>${selectedService.name}</b><br>Fecha: <b>${dateLabel}</b><br>Hora: <b>${timeLabel}</b><br>Duración: <b>${selectedService.duration_minutes} minutos</b><br><br>Precio: <b>${fmt(selectedService.price_cop)}</b><br>Anticipo (${selectedPaymentPct}%): <b>${fmt(deposit)}</b><br>Saldo: <b>${fmt(Number(selectedService.price_cop)-deposit)}</b>`;
   confirmBtn.disabled = loadingSlots || !selectedSlot || !selectedService;
 }
 async function createBooking() {
@@ -246,12 +274,48 @@ async function createBooking() {
     toast("No recibimos confirmación de la reserva. Contacta a la barbería.");
     return;
   }
-  document.getElementById("summary").innerHTML = ` <b>¡Solicitud registrada!</b><br>Estado: <b>Pendiente de confirmación</b><br>Barbero: <b>${barber.name}</b><br>Servicio: <b>${booking.service_name}</b><br>Fecha: <b>${date.value}</b><br>Hora: <b>${selectedSlot.time}</b><br>Precio: <b>${fmt(booking.price_cop)}</b><br>Anticipo estimado (30%): <b>${fmt(booking.deposit_cop)}</b><br><br>Número de solicitud: <b>${booking.appointment_id}</b><br>Código privado de reserva: <b>${booking.booking_code}</b><br><small>Guarda este código; lo necesitarás para consultar tu reserva y enviar el comprobante.</small>`;
-  confirmBtn.textContent = "CITA REGISTRADA";
-  confirmBtn.disabled = true;
-  toast("Tu solicitud quedó registrada. La barbería debe confirmarla.");
+  bookingRecord = { ...booking, barber: barber.name, date: date.value, time: selectedSlot.time, phone };
+  document.getElementById("summary").innerHTML = `<b>¡Solicitud registrada!</b><br>Estado: <b>Pendiente de pago y verificación</b><br>Barbero: <b>${barber.name}</b><br>Servicio: <b>${booking.service_name}</b><br>Fecha: <b>${date.value}</b><br>Hora: <b>${selectedSlot.time}</b><br>Precio: <b>${fmt(booking.price_cop)}</b><br><br>Número de solicitud: <b>${booking.appointment_id}</b><br>Código privado: <b>${booking.booking_code}</b><br><small>Guarda este código por si necesitas volver a enviar tu comprobante.</small>`;
+  confirmBtn.textContent = "CITA REGISTRADA"; confirmBtn.disabled = true;
+  document.getElementById("paymentPanel").classList.remove("hidden");
+  document.getElementById("paymentOptions").querySelectorAll("[data-pct]").forEach(btn=>btn.onclick=()=>{selectedPaymentPct=Number(btn.dataset.pct);document.getElementById("paymentOptions").querySelectorAll("[data-pct]").forEach(x=>x.classList.toggle("active",x===btn));renderPaymentSummary();});
+  document.getElementById("actualAmount").value = Math.ceil(Number(booking.price_cop)*selectedPaymentPct/100);
+  document.getElementById("sendReceipt").onclick = submitReceipt;
+  const msg = encodeURIComponent(`Hola, registré una cita en LATINOS BOOKING. Reserva: ${booking.appointment_id}. Barbero: ${barber.name}. Servicio: ${booking.service_name}. Fecha: ${date.value} a las ${selectedSlot.time}. Estado: pendiente de pago y verificación.`);
+  document.getElementById("whatsappConfirm").href = `https://wa.me/57${phone.replace(/\\D/g,"")}?text=${msg}`;
+  renderPaymentSummary();
+  toast("Reserva registrada. Ahora puedes realizar el pago y enviar el comprobante.");
 }
-date.addEventListener("change", () => { selectedSlot = null; loadSlots(); });
+
+function renderPaymentSummary(){
+ if(!bookingRecord)return;
+ const price=Number(bookingRecord.price_cop);
+ const expected=Math.ceil(price*selectedPaymentPct/100);
+ document.getElementById("paymentSummary").innerHTML=`Servicio: <b>${bookingRecord.service_name}</b><br>Valor total: <b>${fmt(price)}</b><br>Porcentaje elegido: <b>${selectedPaymentPct}%</b><br>Pago esperado: <b>${fmt(expected)}</b><br>Saldo estimado: <b>${fmt(price-expected)}</b>`;
+ document.getElementById("actualAmount").value=expected;
+}
+async function submitReceipt(){
+ const btn=document.getElementById("sendReceipt"), file=document.getElementById("receiptFile").files[0];
+ const amount=Number(document.getElementById("actualAmount").value);
+ if(!bookingRecord||!file||!amount){toast("Ingresa el valor pagado y adjunta el comprobante.");return;}
+ if(file.size>5*1024*1024){toast("El archivo supera 5 MB.");return;}
+ btn.disabled=true;btn.textContent="ENVIANDO…";
+ const form=new FormData();
+ form.append("booking_code",bookingRecord.booking_code);
+ form.append("amount_cop",String(amount));
+ form.append("selected_percentage",String(selectedPaymentPct));
+ form.append("payment_method",document.getElementById("paymentMethod").value);
+ form.append("receipt",file);
+ try{
+  const response=await fetch(SUPABASE_URL+"/functions/v1/submit-booking-receipt",{method:"POST",headers:{apikey:SUPABASE_ANON_KEY},body:form});
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.error||"No se pudo enviar el comprobante.");
+  document.getElementById("receiptResult").textContent=`Comprobante recibido. Valor registrado: ${fmt(result.payment.received_amount_cop)}. Saldo estimado: ${fmt(result.payment.balance_cop)}. Estado: pendiente de verificación por la barbería.`;
+  toast("Comprobante recibido para revisión.");
+ }catch(e){toast(e.message||"Error al enviar comprobante.");}
+ finally{btn.disabled=false;btn.textContent="ENVIAR COMPROBANTE";}
+}
+\ndate.addEventListener("change", () => { selectedSlot = null; loadSlots(); });
 ["name","phone","email"].forEach(id => document.getElementById(id).addEventListener("input", renderSummary));
 confirmBtn.addEventListener("click", createBooking);
 renderBarbers();
