@@ -478,7 +478,7 @@ async function loadStaffData(){
  staffAppointments.innerHTML=staffAppointmentsCache.length?staffAppointmentsCache.map(a=>{
   const c=customerMap.get(a.customer_id),b=barberMap.get(a.barber_id),plist=paymentsByAppointment.get(a.id)||[];
   const paid=plist.filter(p=>p.status==="approved").reduce((sum,p)=>sum+Number(p.amount_cop||0),0),balance=Math.max(0,Number(a.price_cop||0)-paid);
-  const wa=staffRole==="admin"&&a.status==="confirmed"&&paid>0?'<button class="staff-btn" data-whatsapp="'+a.id+'">ENVIAR WHATSAPP</button>':"";
+  const wa=staffRole==="admin"&&a.status==="confirmed"?'<button class="staff-btn" data-whatsapp="'+a.id+'">ENVIAR WHATSAPP</button>':"";
   const decision=staffRole==="admin"&&a.status==="pending"?'<div class="staff-appointment-actions"><button class="staff-btn staff-accept" data-appointment-approve="'+a.id+'">ACEPTAR CITA</button><button class="staff-btn staff-reject" data-appointment-reject="'+a.id+'">RECHAZAR CITA</button></div>':"";
   return '<article class="staff-card"><strong>'+escHTML(c?.name||"Cliente")+'</strong><span class="staff-badge">'+escHTML(a.status)+'</span><br><small>'+escHTML(dateLabel(a.starts_at))+' · '+escHTML(b?.name||"Barbero")+'</small><br>Servicio: '+escHTML(a.service_name)+'<br>Teléfono: '+escHTML(c?.phone||"No registrado")+'<br>Valor: <b>'+moneyCOP(a.price_cop)+'</b> · Abono aprobado: '+moneyCOP(paid)+' · Saldo: '+moneyCOP(balance)+'<br>Pago: '+escHTML(a.payment_status||"pendiente")+decision+wa+'</article>';
  }).join(""):"<div class='staff-status'>No hay citas registradas.</div>";
