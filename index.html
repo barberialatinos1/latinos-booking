@@ -171,7 +171,7 @@ async function loadSlots() {
   loadingSlots = true;
   slotsEl.innerHTML = '<p class="note">Consultando disponibilidad…</p>';
   renderSummary();
-  const { data, error } = await db.rpc("get_available_slots", {
+  const { data, error } = await db.rpc("create_booking_with_access", {
     p_barber_id: barber.id,
     p_service_id: selectedService.id,
     p_date: date.value
