@@ -412,6 +412,7 @@ const staffAppointments=document.getElementById("staffAppointments");
 const staffCalendar=document.getElementById("staffCalendar");
 let staffAppointmentsCache=[];
 let calendarWeekOffset=0;
+let staffRealtimeChannel=null;
 let staffRole=null, staffBarberId=null, staffBarberName="";
 const moneyCOP=n=>"$"+Number(n||0).toLocaleString("es-CO")+" COP";
 const escHTML=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -446,10 +447,11 @@ async function initializeStaff(){
  document.getElementById("staffRole").textContent=(user?.email||"")+" · "+(staffRole==="admin"?"Administrador":"Barbero");
  staffLogin.classList.add("staff-hidden");staffDashboard.classList.remove("staff-hidden");staffLoginMessage.textContent="";
  await loadStaffData();
+ if(!staffRealtimeChannel){staffRealtimeChannel=db.channel("latinos-staff-calendar").on("postgres_changes",{event:"*",schema:"public",table:"appointments"},()=>loadStaffData().catch(e=>staffMessage.textContent=e.message)).subscribe();}
 }
 async function loadStaffData(){
  staffMessage.textContent="Cargando calendario, citas y pagos…";staffPayments.innerHTML="";staffAppointments.innerHTML="";staffCalendar.innerHTML="";
- const {data:appointments,error:aErr}=await db.from("appointments").select("id,customer_id,barber_id,starts_at,ends_at,status,payment_status,deposit_cop,service_name,price_cop").order("starts_at",{ascending:true}).limit(200);
+ const {data:appointments,error:aErr}=await db.from("appointments").select("id,customer_id,barber_id,starts_at,ends_at,status,payment_status,deposit_cop,service_name,price_cop").order("starts_at",{ascending:false}).limit(300);
  if(aErr)throw aErr;
  staffAppointmentsCache=appointments||[];
  const ids=[...new Set(staffAppointmentsCache.map(a=>a.customer_id).filter(Boolean))];
@@ -538,8 +540,8 @@ document.getElementById("calendarPrev").addEventListener("click",()=>{calendarWe
 document.getElementById("calendarNext").addEventListener("click",()=>{calendarWeekOffset++;loadStaffData().catch(e=>staffMessage.textContent=e.message);});
 document.getElementById("calendarToday").addEventListener("click",()=>{calendarWeekOffset=0;loadStaffData().catch(e=>staffMessage.textContent=e.message);});
 document.getElementById("calendarBarberFilter").addEventListener("change",()=>loadStaffData().catch(e=>staffMessage.textContent=e.message));
-document.getElementById("staffLogout").addEventListener("click",async()=>{await db.auth.signOut();staffRole=null;staffDashboard.classList.add("staff-hidden");staffLogin.classList.remove("staff-hidden");staffLoginMessage.textContent="Sesión cerrada.";});
-db.auth.onAuthStateChange(async(_event,session)=>{if(!session&&staffRole){staffRole=null;staffDashboard.classList.add("staff-hidden");staffLogin.classList.remove("staff-hidden");}});
+document.getElementById("staffLogout").addEventListener("click",async()=>{if(staffRealtimeChannel){await db.removeChannel(staffRealtimeChannel);staffRealtimeChannel=null;}await db.auth.signOut();staffRole=null;staffDashboard.classList.add("staff-hidden");staffLogin.classList.remove("staff-hidden");staffLoginMessage.textContent="Sesión cerrada.";});
+db.auth.onAuthStateChange(async(_event,session)=>{if(!session&&staffRole){if(staffRealtimeChannel){db.removeChannel(staffRealtimeChannel);staffRealtimeChannel=null;}staffRole=null;staffDashboard.classList.add("staff-hidden");staffLogin.classList.remove("staff-hidden");}});
 
 </script>
 </body></html>
