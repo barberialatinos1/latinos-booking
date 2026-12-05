@@ -45,6 +45,26 @@ footer{text-align:center;padding:24px 0 35px;color:#777e87;font-size:11px;letter
 .staff-receipt{max-width:100%;max-height:420px;border-radius:10px;display:block;margin-top:10px}
 @media(max-width:600px){.staff-area{padding:13px}.staff-btn{width:100%}.staff-actions{display:block}}
 </style>
+
+.staff-calendar-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.staff-calendar-toolbar button,.staff-calendar-toolbar select{border:1px solid #42565b;background:#142124;color:#effafa;border-radius:8px;padding:9px 12px}
+.staff-calendar-scroll{overflow-x:auto;border:1px solid #30474b;border-radius:12px;background:#0a1012}
+.staff-calendar{display:grid;grid-template-columns:48px repeat(7,minmax(112px,1fr));min-width:850px}
+.staff-cal-head{position:sticky;top:0;background:#152124;border-bottom:1px solid #30474b;padding:10px 5px;text-align:center;font-size:12px;color:#dff7f7}
+.staff-cal-time{height:60px;border-bottom:1px solid #202e31;color:#91a5a8;font-size:10px;text-align:center;padding-top:3px}
+.staff-cal-day{position:relative;height:660px;border-left:1px solid #253438;background:repeating-linear-gradient(to bottom,transparent 0,transparent 59px,#253438 60px)}
+.staff-cal-event{position:absolute;left:3px;right:3px;min-height:23px;overflow:hidden;border-radius:6px;padding:4px 5px;font-size:10px;line-height:1.35;border-left:3px solid #39e5e7;background:#14383b;color:#eaffff}
+.staff-cal-event.pending{border-left-color:#e9bd58;background:#3a2e16;color:#fff2d2}
+.staff-cal-event.cancelled{border-left-color:#ef4655;background:#391c21;color:#ffdfe2;opacity:.75}
+.staff-cal-event.completed{border-left-color:#8c9ba0;background:#273237}
+.staff-cal-event strong{display:block;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.staff-appointment-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.staff-appointment-actions button{width:auto!important}
+.staff-accept{background:#153d32!important;color:#d7ffed!important;border:1px solid #2c8a68!important}
+.staff-reject{background:#3b1d22!important;color:#ffe2e5!important;border:1px solid #9a414c!important}
+.staff-section-title{margin:22px 0 8px}
+@media(max-width:600px){.staff-calendar-toolbar>*{flex:1}.staff-calendar-toolbar select{min-width:100%}.staff-cal-event{font-size:9px;padding:3px}.staff-appointment-actions button{width:100%!important}}
+
 </style>
 </head>
 <body>
@@ -130,7 +150,20 @@ footer{text-align:center;padding:24px 0 35px;color:#777e87;font-size:11px;letter
     </div>
     <div id="staffMessage" class="staff-status" aria-live="polite"></div>
     <div id="staffPayments"></div>
-    <h3 style="margin-top:22px">Agenda de citas</h3>
+    <h3 class="staff-section-title">Calendario de reservas</h3>
+    <div class="staff-calendar-toolbar">
+      <button type="button" id="calendarPrev">‹ Semana anterior</button>
+      <button type="button" id="calendarToday">Hoy</button>
+      <button type="button" id="calendarNext">Semana siguiente ›</button>
+      <select id="calendarBarberFilter" aria-label="Filtrar por barbero">
+        <option value="all">Todos los barberos</option>
+        <option value="821ab603-0571-45a9-88e8-507da71b8774">Jhonathan</option>
+        <option value="3a60b204-17f9-4082-8d8a-9d360996f9de">Jhon</option>
+      </select>
+    </div>
+    <div id="calendarRange" class="staff-status"></div>
+    <div id="staffCalendar" class="staff-calendar-scroll"></div>
+    <h3 class="staff-section-title">Solicitudes y citas</h3>
     <div id="staffAppointments"></div>
   </section>
 </div>
@@ -376,6 +409,9 @@ const staffLoginMessage=document.getElementById("staffLoginMessage");
 const staffMessage=document.getElementById("staffMessage");
 const staffPayments=document.getElementById("staffPayments");
 const staffAppointments=document.getElementById("staffAppointments");
+const staffCalendar=document.getElementById("staffCalendar");
+let staffAppointmentsCache=[];
+let calendarWeekOffset=0;
 let staffRole=null, staffBarberId=null, staffBarberName="";
 const moneyCOP=n=>"$"+Number(n||0).toLocaleString("es-CO")+" COP";
 const escHTML=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -402,6 +438,9 @@ async function initializeStaff(){
  const role=Array.isArray(roleData)?roleData[0]:roleData;
  if(!role||!["admin","barber"].includes(role.role)){await db.auth.signOut();throw new Error("Este usuario no tiene permisos de administrador ni barbero.");}
  staffRole=role.role;staffBarberId=role.barber_id;staffBarberName=role.barber_name||"";
+ const filter=document.getElementById("calendarBarberFilter");
+ if(staffRole==="barber"){filter.value=staffBarberId;filter.disabled=true;}else{filter.disabled=false;filter.value="all";}
+ calendarWeekOffset=0;
  const {data:{user}}=await db.auth.getUser();
  document.getElementById("staffWelcome").textContent=staffRole==="admin"?"Panel de administración":"Panel de "+staffBarberName;
  document.getElementById("staffRole").textContent=(user?.email||"")+" · "+(staffRole==="admin"?"Administrador":"Barbero");
@@ -409,41 +448,76 @@ async function initializeStaff(){
  await loadStaffData();
 }
 async function loadStaffData(){
- staffMessage.textContent="Cargando agenda y pagos…";staffPayments.innerHTML="";staffAppointments.innerHTML="";
- const {data:appointments,error:aErr}=await db.from("appointments").select("id,customer_id,barber_id,starts_at,ends_at,status,payment_status,deposit_cop,service_name,price_cop").order("starts_at",{ascending:false}).limit(100);
+ staffMessage.textContent="Cargando calendario, citas y pagos…";staffPayments.innerHTML="";staffAppointments.innerHTML="";staffCalendar.innerHTML="";
+ const {data:appointments,error:aErr}=await db.from("appointments").select("id,customer_id,barber_id,starts_at,ends_at,status,payment_status,deposit_cop,service_name,price_cop").order("starts_at",{ascending:true}).limit(200);
  if(aErr)throw aErr;
- const ids=[...new Set((appointments||[]).map(a=>a.customer_id).filter(Boolean))];
- const barberIds=[...new Set((appointments||[]).map(a=>a.barber_id).filter(Boolean))];
+ staffAppointmentsCache=appointments||[];
+ const ids=[...new Set(staffAppointmentsCache.map(a=>a.customer_id).filter(Boolean))];
+ const barberIds=[...new Set(staffAppointmentsCache.map(a=>a.barber_id).filter(Boolean))];
  const [{data:customers,error:cErr},{data:barbers,error:bErr},{data:payments,error:pErr}]=await Promise.all([
   ids.length?db.from("customers").select("id,name,phone,email").in("id",ids):Promise.resolve({data:[],error:null}),
   barberIds.length?db.from("barbers").select("id,name").in("id",barberIds):Promise.resolve({data:[],error:null}),
-  db.from("appointment_payments").select("id,appointment_id,amount_cop,payment_method,status,rejection_reason,created_at,selected_percentage,expected_amount_cop,receipt_path").order("created_at",{ascending:false}).limit(100)
+  db.from("appointment_payments").select("id,appointment_id,amount_cop,payment_method,status,rejection_reason,created_at,selected_percentage,expected_amount_cop,receipt_path").order("created_at",{ascending:false}).limit(200)
  ]);
  if(cErr)throw cErr;if(bErr)throw bErr;if(pErr)throw pErr;
- const customerMap=new Map((customers||[]).map(x=>[x.id,x])),barberMap=new Map((barbers||[]).map(x=>[x.id,x])),appointmentMap=new Map((appointments||[]).map(x=>[x.id,x]));
+ const customerMap=new Map((customers||[]).map(x=>[x.id,x])),barberMap=new Map((barbers||[]).map(x=>[x.id,x])),appointmentMap=new Map(staffAppointmentsCache.map(a=>[a.id,a]));
  const paymentsByAppointment=new Map();(payments||[]).forEach(p=>{if(!paymentsByAppointment.has(p.appointment_id))paymentsByAppointment.set(p.appointment_id,[]);paymentsByAppointment.get(p.appointment_id).push(p);});
  if(staffRole==="admin"){
   const pending=(payments||[]).filter(p=>p.status==="pending"&&p.receipt_path);
   staffPayments.innerHTML="<h3>Comprobantes pendientes ("+pending.length+")</h3>"+(pending.length?pending.map(p=>{
    const a=appointmentMap.get(p.appointment_id),c=a&&customerMap.get(a.customer_id),b=a&&barberMap.get(a.barber_id);
-    return `<article class="staff-card"><strong>${escHTML(c?.name||"Cliente")}</strong><span class="staff-badge">Pendiente de revisión</span><br><small>${escHTML(a?dateLabel(a.starts_at):"Cita")} · ${escHTML(b?.name||"Barbero")} · ${escHTML(a?.service_name||"Servicio")}</small><br>Pago: <b>${moneyCOP(p.amount_cop)}</b> · ${escHTML(p.payment_method)} · ${escHTML(p.selected_percentage||"")}% elegido<div class="staff-actions"><button class="staff-btn secondary" data-proof="${p.id}">VER COMPROBANTE</button><button class="staff-btn" data-approve="${p.id}">APROBAR PAGO</button><button class="staff-btn secondary" data-reject="${p.id}">RECHAZAR</button></div><div id="proof-${p.id}"></div></article>`;
+   return `<article class="staff-card"><strong>${escHTML(c?.name||"Cliente")}</strong><span class="staff-badge">Pendiente de pago</span><br><small>${escHTML(a?dateLabel(a.starts_at):"Cita")} · ${escHTML(b?.name||"Barbero")} · ${escHTML(a?.service_name||"Servicio")}</small><br>Pago: <b>${moneyCOP(p.amount_cop)}</b> · ${escHTML(p.payment_method)} · ${escHTML(p.selected_percentage||"")}% elegido<div class="staff-actions"><button class="staff-btn secondary" data-proof="${p.id}">VER COMPROBANTE</button><button class="staff-btn" data-approve="${p.id}">APROBAR PAGO</button><button class="staff-btn secondary" data-reject="${p.id}">RECHAZAR PAGO</button></div><div id="proof-${p.id}"></div></article>`;
   }).join(""):"<div class='staff-status'>No hay comprobantes pendientes.</div>");
  }else{
   const myPayments=(payments||[]).filter(p=>appointmentMap.has(p.appointment_id));
   staffPayments.innerHTML="<h3>Estado de mis pagos</h3>"+(myPayments.length?myPayments.map(p=>'<div class="staff-card">'+escHTML(p.payment_method)+' · '+moneyCOP(p.amount_cop)+' <span class="staff-badge">'+escHTML(p.status)+'</span><br><small>'+escHTML(dateLabel(p.created_at))+'</small></div>').join(""):"<div class='staff-status'>No hay pagos registrados en tus citas.</div>");
  }
- staffAppointments.innerHTML=(appointments||[]).length?appointments.map(a=>{
+ renderStaffCalendar(staffAppointmentsCache,barberMap,customerMap);
+ staffAppointments.innerHTML=staffAppointmentsCache.length?staffAppointmentsCache.map(a=>{
   const c=customerMap.get(a.customer_id),b=barberMap.get(a.barber_id),plist=paymentsByAppointment.get(a.id)||[];
-  const approved=plist.some(p=>p.status==="approved");
-  const paid=plist.filter(p=>p.status==="approved").reduce((sum,p)=>sum+Number(p.amount_cop||0),0);const balance=Math.max(0,Number(a.price_cop||0)-paid);
-  const wa=staffRole==="admin"&&a.status==="confirmed"&&approved?'<button class="staff-btn" data-whatsapp="'+a.id+'">ENVIAR CONFIRMACIÓN WHATSAPP</button>':"";
-  return '<article class="staff-card"><strong>'+escHTML(c?.name||"Cliente")+'</strong><span class="staff-badge">'+escHTML(a.status)+'</span><br><small>'+escHTML(dateLabel(a.starts_at))+' · '+escHTML(b?.name||"Barbero")+'</small><br>Servicio: '+escHTML(a.service_name)+'<br>Teléfono: '+escHTML(c?.phone||"No registrado")+'<br>Valor: <b>'+moneyCOP(a.price_cop)+'</b> · Abono aprobado: '+moneyCOP(paid)+' · Saldo: '+moneyCOP(balance)+'<br>Pago: '+escHTML(a.payment_status||"pendiente")+' '+wa+'</article>';
+  const paid=plist.filter(p=>p.status==="approved").reduce((sum,p)=>sum+Number(p.amount_cop||0),0),balance=Math.max(0,Number(a.price_cop||0)-paid);
+  const wa=staffRole==="admin"&&a.status==="confirmed"&&paid>0?'<button class="staff-btn" data-whatsapp="'+a.id+'">ENVIAR WHATSAPP</button>':"";
+  const decision=staffRole==="admin"&&a.status==="pending"?'<div class="staff-appointment-actions"><button class="staff-btn staff-accept" data-appointment-approve="'+a.id+'">ACEPTAR CITA</button><button class="staff-btn staff-reject" data-appointment-reject="'+a.id+'">RECHAZAR CITA</button></div>':"";
+  return '<article class="staff-card"><strong>'+escHTML(c?.name||"Cliente")+'</strong><span class="staff-badge">'+escHTML(a.status)+'</span><br><small>'+escHTML(dateLabel(a.starts_at))+' · '+escHTML(b?.name||"Barbero")+'</small><br>Servicio: '+escHTML(a.service_name)+'<br>Teléfono: '+escHTML(c?.phone||"No registrado")+'<br>Valor: <b>'+moneyCOP(a.price_cop)+'</b> · Abono aprobado: '+moneyCOP(paid)+' · Saldo: '+moneyCOP(balance)+'<br>Pago: '+escHTML(a.payment_status||"pendiente")+decision+wa+'</article>';
  }).join(""):"<div class='staff-status'>No hay citas registradas.</div>";
- staffMessage.textContent="Información actualizada. Se muestran hasta 100 citas recientes.";
+ staffMessage.textContent="Agenda actualizada. Se muestran hasta 200 citas recientes.";
  staffPayments.querySelectorAll("[data-proof]").forEach(btn=>btn.addEventListener("click",()=>openPaymentProof(btn.dataset.proof)));
  staffPayments.querySelectorAll("[data-approve]").forEach(btn=>btn.addEventListener("click",()=>reviewPayment(btn.dataset.approve,true)));
  staffPayments.querySelectorAll("[data-reject]").forEach(btn=>btn.addEventListener("click",()=>reviewPayment(btn.dataset.reject,false)));
+ staffAppointments.querySelectorAll("[data-appointment-approve]").forEach(btn=>btn.addEventListener("click",()=>reviewAppointment(btn.dataset.appointmentApprove,"approve")));
+ staffAppointments.querySelectorAll("[data-appointment-reject]").forEach(btn=>btn.addEventListener("click",()=>reviewAppointment(btn.dataset.appointmentReject,"reject")));
  staffAppointments.querySelectorAll("[data-whatsapp]").forEach(btn=>btn.addEventListener("click",()=>{const a=appointmentMap.get(btn.dataset.whatsapp);const plist=paymentsByAppointment.get(a.id)||[];const paid=plist.filter(p=>p.status==="approved").reduce((sum,p)=>sum+Number(p.amount_cop||0),0);whatsappAppointment(a,customerMap.get(a.customer_id),barberMap.get(a.barber_id),paid);}));
+}
+function localDateKey(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");}
+function startOfCalendarWeek(offset=0){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7)+offset*7);return d;}
+function renderStaffCalendar(appointments,barberMap,customerMap){
+ const filter=document.getElementById("calendarBarberFilter"),selected=staffRole==="barber"?staffBarberId:filter.value;
+ const start=startOfCalendarWeek(calendarWeekOffset),days=Array.from({length:7},(_,i)=>{const d=new Date(start);d.setDate(start.getDate()+i);return d;});
+ const end=new Date(days[6]);end.setDate(end.getDate()+1);
+ const visible=(appointments||[]).filter(a=>{const d=new Date(a.starts_at);return d>=start&&d<end&&a.status!=="cancelled"&&(selected==="all"||a.barber_id===selected);});
+ document.getElementById("calendarRange").textContent=new Intl.DateTimeFormat("es-CO",{day:"numeric",month:"short"}).format(start)+" – "+new Intl.DateTimeFormat("es-CO",{day:"numeric",month:"long",year:"numeric"}).format(days[6])+" · "+(selected==="all"?"Todos los barberos":barberMap.get(selected)?.name||staffBarberName);
+ let html='<div class="staff-calendar"><div class="staff-cal-head">Hora</div>'+days.map(d=>'<div class="staff-cal-head">'+new Intl.DateTimeFormat("es-CO",{weekday:"short",day:"numeric"}).format(d)+'</div>').join("");
+ html+=Array.from({length:11},(_,i)=>'<div class="staff-cal-time">'+String(i+9).padStart(2,"0")+':00</div>'+ (i===0?'<div class="staff-cal-day" style="grid-row:span 11;grid-column:2 / span 7;display:grid;grid-template-columns:repeat(7,minmax(112px,1fr));height:660px;padding:0">'+days.map((d,idx)=>'<div class="staff-cal-day" data-day="'+idx+'"></div>').join("")+'</div>':"")).join("");
+ html+='</div>';
+ staffCalendar.innerHTML=html;
+ const dayEls=staffCalendar.querySelectorAll("[data-day]");
+ visible.forEach(a=>{
+  const d=new Date(a.starts_at),idx=days.findIndex(x=>localDateKey(x)===localDateKey(d));if(idx<0)return;
+  const minute=d.getHours()*60+d.getMinutes(),top=Math.max(0,minute-540),duration=Math.max(20,(new Date(a.ends_at)-d)/60000);
+  const c=customerMap.get(a.customer_id),b=barberMap.get(a.barber_id);
+  const ev=document.createElement("div");ev.className="staff-cal-event "+(a.status||"");
+  ev.style.top=top+"px";ev.style.height=Math.max(22,duration)+"px";
+  ev.innerHTML='<strong>'+escHTML(d.toLocaleTimeString("es-CO",{hour:"2-digit",minute:"2-digit",hour12:false})+' · '+(c?.name||"Cliente"))+'</strong><span>'+escHTML((b?.name||"")+" · "+(a.service_name||""))+'</span>';
+  dayEls[idx]?.appendChild(ev);
+ });
+}
+async function reviewAppointment(id,decision){
+ const action=decision==="approve"?"aceptar":"rechazar";
+ if(!confirm("¿Deseas "+action+" esta solicitud de cita?"))return;
+ staffMessage.textContent="Actualizando cita…";
+ const {error}=await db.rpc("admin_review_appointment",{p_appointment_id:id,p_decision:decision});
+ if(error){staffMessage.textContent=error.message;return;}
+ await loadStaffData();toast(decision==="approve"?"Cita aceptada y bloqueada en la agenda.":"Cita rechazada; el horario quedó disponible.");
 }
 async function openPaymentProof(id){
  const target=document.getElementById("proof-"+id);target.textContent="Abriendo comprobante seguro…";
@@ -460,6 +534,10 @@ async function reviewPayment(id,approve){
  await loadStaffData();toast(approve?"Pago aprobado. La cita quedó confirmada.":"Comprobante rechazado.");
 }
 document.getElementById("staffRefresh").addEventListener("click",()=>loadStaffData().catch(e=>staffMessage.textContent=e.message));
+document.getElementById("calendarPrev").addEventListener("click",()=>{calendarWeekOffset--;renderStaffCalendar(staffAppointmentsCache,new Map(),new Map());});
+document.getElementById("calendarNext").addEventListener("click",()=>{calendarWeekOffset++;renderStaffCalendar(staffAppointmentsCache,new Map(),new Map());});
+document.getElementById("calendarToday").addEventListener("click",()=>{calendarWeekOffset=0;loadStaffData().catch(e=>staffMessage.textContent=e.message);});
+document.getElementById("calendarBarberFilter").addEventListener("change",()=>loadStaffData().catch(e=>staffMessage.textContent=e.message));
 document.getElementById("staffLogout").addEventListener("click",async()=>{await db.auth.signOut();staffRole=null;staffDashboard.classList.add("staff-hidden");staffLogin.classList.remove("staff-hidden");staffLoginMessage.textContent="Sesión cerrada.";});
 db.auth.onAuthStateChange(async(_event,session)=>{if(!session&&staffRole){staffRole=null;staffDashboard.classList.add("staff-hidden");staffLogin.classList.remove("staff-hidden");}});
 
