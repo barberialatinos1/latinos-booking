@@ -315,7 +315,8 @@ async function submitReceipt(){
  }catch(e){toast(e.message||"Error al enviar comprobante.");}
  finally{btn.disabled=false;btn.textContent="ENVIAR COMPROBANTE";}
 }
-\ndate.addEventListener("change", () => { selectedSlot = null; loadSlots(); });
+
+date.addEventListener("change", () => { selectedSlot = null; loadSlots(); });
 ["name","phone","email"].forEach(id => document.getElementById(id).addEventListener("input", renderSummary));
 confirmBtn.addEventListener("click", createBooking);
 renderBarbers();
