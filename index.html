@@ -26,6 +26,25 @@ footer{text-align:center;padding:24px 0 35px;color:#777e87;font-size:11px;letter
 @media(max-width:420px){.panel{padding:16px}.slots{grid-template-columns:repeat(3,1fr)}.logo{width:120px}.grid{gap:8px}}
 
 .payment-options{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.payment-choice{background:#0b0d10;border:1px solid #363b42;border-radius:10px;color:white;padding:13px 6px;cursor:pointer}.payment-choice.active{border-color:var(--cyan);background:#102023}.payment-choice b{display:block;font-size:17px}.payment-choice small{color:var(--muted)}.paybox{border:1px solid #35585a;background:#0d1719;border-radius:12px;padding:16px;margin-top:14px}.paybox h3{margin:0 0 8px;font-size:16px}.paybox .btn{display:block;width:100%;margin:9px 0;text-align:center;text-decoration:none}.paybox input,.paybox select{margin:7px 0 12px}.statusline{font-size:12px;color:#c6dadd;line-height:1.6}
+
+<style>
+.staff-entry{max-width:1080px;margin:26px auto;padding:0 18px}
+.staff-entry>.staff-toggle{width:100%;border:1px solid #3d555a;background:#11191b;color:#e9f4f5;border-radius:12px;padding:15px;font-weight:800;letter-spacing:.08em}
+.staff-area{margin-top:14px;border:1px solid #294247;border-radius:16px;background:#0c1315;padding:18px;color:#edf6f7}
+.staff-area h2,.staff-area h3{margin:0 0 12px}
+.staff-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.staff-area input,.staff-area select,.staff-area textarea{box-sizing:border-box;width:100%;padding:12px;border:1px solid #42565b;border-radius:9px;background:#101b1e;color:#fff;margin:6px 0 12px}
+.staff-btn{border:0;border-radius:9px;padding:12px 15px;background:#d8f2f2;color:#071113;font-weight:800;cursor:pointer;margin:5px 5px 5px 0}
+.staff-btn.secondary{background:#203438;color:#e8f5f5;border:1px solid #456166}
+.staff-card{border:1px solid #30474b;background:#111b1e;border-radius:12px;padding:14px;margin:10px 0;line-height:1.65}
+.staff-card small{color:#a7c0c3}
+.staff-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.staff-hidden{display:none!important}
+.staff-status{padding:10px;border-radius:8px;background:#172629;color:#cce4e6;margin:10px 0}
+.staff-badge{display:inline-block;border:1px solid #456166;border-radius:99px;padding:2px 9px;font-size:12px;margin-left:6px}
+.staff-receipt{max-width:100%;max-height:420px;border-radius:10px;display:block;margin-top:10px}
+@media(max-width:600px){.staff-area{padding:13px}.staff-btn{width:100%}.staff-actions{display:block}}
+</style>
 </style>
 </head>
 <body>
@@ -89,6 +108,32 @@ footer{text-align:center;padding:24px 0 35px;color:#777e87;font-size:11px;letter
 </div>
 <div class="actions"><a class="btn" id="whatsappConfirm" target="_blank" rel="noopener">ENVIAR RESUMEN POR WHATSAPP</a></div>
 </section>
+
+<div class="staff-entry">
+  <button type="button" class="staff-toggle" id="staffToggle">ACCESO DE ADMINISTRADOR Y BARBEROS</button>
+  <section class="staff-area staff-hidden" id="staffLogin">
+    <h2>Acceso del equipo</h2>
+    <p class="note">Ingresa con el correo y la contraseña de tu usuario autorizado.</p>
+    <form id="staffLoginForm">
+      <label class="label" for="staffEmail">Correo electrónico</label>
+      <input id="staffEmail" type="email" autocomplete="username" required placeholder="correo@ejemplo.com">
+      <label class="label" for="staffPassword">Contraseña</label>
+      <input id="staffPassword" type="password" autocomplete="current-password" required placeholder="Tu contraseña">
+      <button class="staff-btn" id="staffLoginBtn" type="submit">INICIAR SESIÓN</button>
+    </form>
+    <div id="staffLoginMessage" class="staff-status" aria-live="polite"></div>
+  </section>
+  <section class="staff-area staff-hidden" id="staffDashboard">
+    <div class="staff-grid" style="align-items:center">
+      <div><h2 id="staffWelcome">Panel del equipo</h2><small id="staffRole"></small></div>
+      <div style="text-align:right"><button type="button" class="staff-btn secondary" id="staffRefresh">ACTUALIZAR</button><button type="button" class="staff-btn secondary" id="staffLogout">CERRAR SESIÓN</button></div>
+    </div>
+    <div id="staffMessage" class="staff-status" aria-live="polite"></div>
+    <div id="staffPayments"></div>
+    <h3 style="margin-top:22px">Agenda de citas</h3>
+    <div id="staffAppointments"></div>
+  </section>
+</div>
 <footer>LATINOS BOOKING · CL. 17A NORTE #6-64 · GRANADA, CALI</footer>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -323,5 +368,100 @@ date.addEventListener("change", () => { selectedSlot = null; loadSlots(); });
 confirmBtn.addEventListener("click", createBooking);
 renderBarbers();
 loadServices();
+
+const staffToggle=document.getElementById("staffToggle");
+const staffLogin=document.getElementById("staffLogin");
+const staffDashboard=document.getElementById("staffDashboard");
+const staffLoginMessage=document.getElementById("staffLoginMessage");
+const staffMessage=document.getElementById("staffMessage");
+const staffPayments=document.getElementById("staffPayments");
+const staffAppointments=document.getElementById("staffAppointments");
+let staffRole=null, staffBarberId=null, staffBarberName="";
+const moneyCOP=n=>"$"+Number(n||0).toLocaleString("es-CO")+" COP";
+const escHTML=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dateLabel=v=>new Intl.DateTimeFormat("es-CO",{timeZone:"America/Bogota",dateStyle:"medium",timeStyle:"short"}).format(new Date(v));
+function phoneWhatsApp(v){let n=String(v||"").replace(/\D/g,"");if(n.length===10)n="57"+n;return n;}
+function whatsappAppointment(a,c,b){
+ const phone=phoneWhatsApp(c?.phone);
+ if(!phone){toast("Esta cita no tiene un número de WhatsApp registrado.");return;}
+ const msg=["💈 *BARBERÍA LATINOSj.f*","","¡Tu cita ha sido confirmada! ✅","", "📅 Fecha: "+dateLabel(a.starts_at),"✂️ Servicio: "+(a.service_name||"Servicio"),"💈 Barbero: "+(b?.name||"Equipo LATINOS"),"💰 Valor: "+moneyCOP(a.price_cop),"✅ Abono registrado: "+moneyCOP(a.deposit_cop),"💵 Saldo pendiente: "+moneyCOP(Math.max(0,Number(a.price_cop||0)-Number(a.deposit_cop||0))),"","¡Te esperamos! Gracias por elegirnos 🔥"].join("\n");
+ window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(msg),"_blank","noopener");
+}
+staffToggle.addEventListener("click",()=>{staffLogin.classList.toggle("staff-hidden");if(!staffDashboard.classList.contains("staff-hidden"))staffDashboard.classList.add("staff-hidden");});
+document.getElementById("staffLoginForm").addEventListener("submit",async ev=>{
+ ev.preventDefault();const btn=document.getElementById("staffLoginBtn");btn.disabled=true;staffLoginMessage.textContent="Verificando acceso…";
+ try{
+  const email=document.getElementById("staffEmail").value.trim(),password=document.getElementById("staffPassword").value;
+  const {error}=await db.auth.signInWithPassword({email,password});if(error)throw error;
+  await initializeStaff();
+ }catch(e){staffLoginMessage.textContent=e.message||"No fue posible iniciar sesión.";}
+ finally{btn.disabled=false;}
+});
+async function initializeStaff(){
+ const {data:roleData,error}=await db.rpc("get_my_staff_role");if(error)throw error;
+ const role=Array.isArray(roleData)?roleData[0]:roleData;
+ if(!role||!["admin","barber"].includes(role.role)){await db.auth.signOut();throw new Error("Este usuario no tiene permisos de administrador ni barbero.");}
+ staffRole=role.role;staffBarberId=role.barber_id;staffBarberName=role.barber_name||"";
+ const {data:{user}}=await db.auth.getUser();
+ document.getElementById("staffWelcome").textContent=staffRole==="admin"?"Panel de administración":"Panel de "+staffBarberName;
+ document.getElementById("staffRole").textContent=(user?.email||"")+" · "+(staffRole==="admin"?"Administrador":"Barbero");
+ staffLogin.classList.add("staff-hidden");staffDashboard.classList.remove("staff-hidden");staffLoginMessage.textContent="";
+ await loadStaffData();
+}
+async function loadStaffData(){
+ staffMessage.textContent="Cargando agenda y pagos…";staffPayments.innerHTML="";staffAppointments.innerHTML="";
+ const {data:appointments,error:aErr}=await db.from("appointments").select("id,customer_id,barber_id,starts_at,ends_at,status,payment_status,deposit_cop,service_name,price_cop").order("starts_at",{ascending:false}).limit(100);
+ if(aErr)throw aErr;
+ const ids=[...new Set((appointments||[]).map(a=>a.customer_id).filter(Boolean))];
+ const barberIds=[...new Set((appointments||[]).map(a=>a.barber_id).filter(Boolean))];
+ const [{data:customers,error:cErr},{data:barbers,error:bErr},{data:payments,error:pErr}]=await Promise.all([
+  ids.length?db.from("customers").select("id,name,phone,email").in("id",ids):Promise.resolve({data:[],error:null}),
+  barberIds.length?db.from("barbers").select("id,name").in("id",barberIds):Promise.resolve({data:[],error:null}),
+  db.from("appointment_payments").select("id,appointment_id,amount_cop,payment_method,status,rejection_reason,created_at,selected_percentage,expected_amount_cop,receipt_path").order("created_at",{ascending:false}).limit(100)
+ ]);
+ if(cErr)throw cErr;if(bErr)throw bErr;if(pErr)throw pErr;
+ const customerMap=new Map((customers||[]).map(x=>[x.id,x])),barberMap=new Map((barbers||[]).map(x=>[x.id,x])),appointmentMap=new Map((appointments||[]).map(x=>[x.id,x]));
+ const paymentsByAppointment=new Map();(payments||[]).forEach(p=>{if(!paymentsByAppointment.has(p.appointment_id))paymentsByAppointment.set(p.appointment_id,[]);paymentsByAppointment.get(p.appointment_id).push(p);});
+ if(staffRole==="admin"){
+  const pending=(payments||[]).filter(p=>p.status==="pending"&&p.receipt_path);
+  staffPayments.innerHTML="<h3>Comprobantes pendientes ("+pending.length+")</h3>"+(pending.length?pending.map(p=>{
+   const a=appointmentMap.get(p.appointment_id),c=a&&customerMap.get(a.customer_id),b=a&&barberMap.get(a.barber_id);
+   return '<article class="staff-card"><strong>'+escHTML(c?.name||"Cliente")+'</strong><span class="staff-badge">Pendiente de revisión</span><br><small>'+escHTML(a?dateLabel(a.starts_at):"Cita")+' · '+escHTML(b?.name||"Barbero")+' · '+escHTML(a?.service_name||"Servicio")+'</small><br>Pago: <b>'+moneyCOP(p.amount_cop)+'</b> · '+escHTML(p.payment_method)+' · '+escHTML(p.selected_percentage||"")+"% elegido<div class="staff-actions"><button class="staff-btn secondary" data-proof="'+p.id+'">VER COMPROBANTE</button><button class="staff-btn" data-approve="'+p.id+'">APROBAR PAGO</button><button class="staff-btn secondary" data-reject="'+p.id+'">RECHAZAR</button></div><div id="proof-'+p.id+'"></div></article>';
+  }).join(""):"<div class='staff-status'>No hay comprobantes pendientes.</div>");
+ }else{
+  const myPayments=(payments||[]).filter(p=>appointmentMap.has(p.appointment_id));
+  staffPayments.innerHTML="<h3>Estado de mis pagos</h3>"+(myPayments.length?myPayments.map(p=>'<div class="staff-card">'+escHTML(p.payment_method)+' · '+moneyCOP(p.amount_cop)+' <span class="staff-badge">'+escHTML(p.status)+'</span><br><small>'+escHTML(dateLabel(p.created_at))+'</small></div>').join(""):"<div class='staff-status'>No hay pagos registrados en tus citas.</div>");
+ }
+ staffAppointments.innerHTML=(appointments||[]).length?appointments.map(a=>{
+  const c=customerMap.get(a.customer_id),b=barberMap.get(a.barber_id),plist=paymentsByAppointment.get(a.id)||[];
+  const approved=plist.some(p=>p.status==="approved");
+  const balance=Math.max(0,Number(a.price_cop||0)-Number(a.deposit_cop||0));
+  const wa=staffRole==="admin"&&a.status==="confirmed"&&approved?'<button class="staff-btn" data-whatsapp="'+a.id+'">ENVIAR CONFIRMACIÓN WHATSAPP</button>':"";
+  return '<article class="staff-card"><strong>'+escHTML(c?.name||"Cliente")+'</strong><span class="staff-badge">'+escHTML(a.status)+'</span><br><small>'+escHTML(dateLabel(a.starts_at))+' · '+escHTML(b?.name||"Barbero")+'</small><br>Servicio: '+escHTML(a.service_name)+'<br>Teléfono: '+escHTML(c?.phone||"No registrado")+'<br>Valor: <b>'+moneyCOP(a.price_cop)+'</b> · Abono: '+moneyCOP(a.deposit_cop)+' · Saldo: '+moneyCOP(balance)+'<br>Pago: '+escHTML(a.payment_status||"pendiente")+' '+wa+'</article>';
+ }).join(""):"<div class='staff-status'>No hay citas registradas.</div>";
+ staffMessage.textContent="Información actualizada. Se muestran hasta 100 citas recientes.";
+ staffPayments.querySelectorAll("[data-proof]").forEach(btn=>btn.addEventListener("click",()=>openPaymentProof(btn.dataset.proof)));
+ staffPayments.querySelectorAll("[data-approve]").forEach(btn=>btn.addEventListener("click",()=>reviewPayment(btn.dataset.approve,true)));
+ staffPayments.querySelectorAll("[data-reject]").forEach(btn=>btn.addEventListener("click",()=>reviewPayment(btn.dataset.reject,false)));
+ staffAppointments.querySelectorAll("[data-whatsapp]").forEach(btn=>btn.addEventListener("click",()=>{const a=appointmentMap.get(btn.dataset.whatsapp);whatsappAppointment(a,customerMap.get(a.customer_id),barberMap.get(a.barber_id));}));
+}
+async function openPaymentProof(id){
+ const target=document.getElementById("proof-"+id);target.textContent="Abriendo comprobante seguro…";
+ const {data,error}=await db.functions.invoke("admin-payment-receipt-url",{body:{payment_id:id}});
+ if(error||!data?.signed_url){target.textContent=data?.error||error?.message||"No se pudo abrir el comprobante.";return;}
+ target.innerHTML='<a class="staff-btn secondary" href="'+escHTML(data.signed_url)+'" target="_blank" rel="noopener">ABRIR IMAGEN EN OTRA PESTAÑA</a><img class="staff-receipt" alt="Comprobante de pago" src="'+escHTML(data.signed_url)+'"><small>Enlace privado temporal (5 minutos).</small>';
+}
+async function reviewPayment(id,approve){
+ let reason=null;if(!approve){reason=prompt("Motivo del rechazo (se enviará al registro):","El comprobante no permite verificar el pago.");if(reason===null)return;}
+ if(!confirm(approve?"¿Confirmas que verificaste el ingreso del dinero y deseas aprobar este pago?":"¿Confirmas que deseas rechazar este comprobante?"))return;
+ staffMessage.textContent="Guardando revisión…";
+ const {error}=await db.rpc("review_appointment_payment",{p_payment_id:id,p_approve:approve,p_rejection_reason:reason});
+ if(error){staffMessage.textContent=error.message;return;}
+ await loadStaffData();toast(approve?"Pago aprobado. La cita quedó confirmada.":"Comprobante rechazado.");
+}
+document.getElementById("staffRefresh").addEventListener("click",()=>loadStaffData().catch(e=>staffMessage.textContent=e.message));
+document.getElementById("staffLogout").addEventListener("click",async()=>{await db.auth.signOut();staffRole=null;staffDashboard.classList.add("staff-hidden");staffLogin.classList.remove("staff-hidden");staffLoginMessage.textContent="Sesión cerrada.";});
+db.auth.onAuthStateChange(async(_event,session)=>{if(!session&&staffRole){staffRole=null;staffDashboard.classList.add("staff-hidden");staffLogin.classList.remove("staff-hidden");}});
+
 </script>
 </body></html>
