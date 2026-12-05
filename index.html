@@ -381,10 +381,10 @@ const moneyCOP=n=>"$"+Number(n||0).toLocaleString("es-CO")+" COP";
 const escHTML=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const dateLabel=v=>new Intl.DateTimeFormat("es-CO",{timeZone:"America/Bogota",dateStyle:"medium",timeStyle:"short"}).format(new Date(v));
 function phoneWhatsApp(v){let n=String(v||"").replace(/\D/g,"");if(n.length===10)n="57"+n;return n;}
-function whatsappAppointment(a,c,b){
+function whatsappAppointment(a,c,b,paid){
  const phone=phoneWhatsApp(c?.phone);
  if(!phone){toast("Esta cita no tiene un número de WhatsApp registrado.");return;}
- const msg=["💈 *BARBERÍA LATINOSj.f*","","¡Tu cita ha sido confirmada! ✅","", "📅 Fecha: "+dateLabel(a.starts_at),"✂️ Servicio: "+(a.service_name||"Servicio"),"💈 Barbero: "+(b?.name||"Equipo LATINOS"),"💰 Valor: "+moneyCOP(a.price_cop),"✅ Abono registrado: "+moneyCOP(a.deposit_cop),"💵 Saldo pendiente: "+moneyCOP(Math.max(0,Number(a.price_cop||0)-Number(a.deposit_cop||0))),"","¡Te esperamos! Gracias por elegirnos 🔥"].join("\n");
+ const msg=["💈 *BARBERÍA LATINOSj.f*","","¡Tu cita ha sido confirmada! ✅","", "📅 Fecha: "+dateLabel(a.starts_at),"✂️ Servicio: "+(a.service_name||"Servicio"),"💈 Barbero: "+(b?.name||"Equipo LATINOS"),"💰 Valor: "+moneyCOP(a.price_cop),"✅ Abono registrado: "+moneyCOP(paid),"💵 Saldo pendiente: "+moneyCOP(Math.max(0,Number(a.price_cop||0)-Number(paid||0))),"","¡Te esperamos! Gracias por elegirnos 🔥"].join("\n");
  window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(msg),"_blank","noopener");
 }
 staffToggle.addEventListener("click",()=>{staffLogin.classList.toggle("staff-hidden");if(!staffDashboard.classList.contains("staff-hidden"))staffDashboard.classList.add("staff-hidden");});
@@ -435,15 +435,15 @@ async function loadStaffData(){
  staffAppointments.innerHTML=(appointments||[]).length?appointments.map(a=>{
   const c=customerMap.get(a.customer_id),b=barberMap.get(a.barber_id),plist=paymentsByAppointment.get(a.id)||[];
   const approved=plist.some(p=>p.status==="approved");
-  const balance=Math.max(0,Number(a.price_cop||0)-Number(a.deposit_cop||0));
+  const paid=plist.filter(p=>p.status==="approved").reduce((sum,p)=>sum+Number(p.amount_cop||0),0);const balance=Math.max(0,Number(a.price_cop||0)-paid);
   const wa=staffRole==="admin"&&a.status==="confirmed"&&approved?'<button class="staff-btn" data-whatsapp="'+a.id+'">ENVIAR CONFIRMACIÓN WHATSAPP</button>':"";
-  return '<article class="staff-card"><strong>'+escHTML(c?.name||"Cliente")+'</strong><span class="staff-badge">'+escHTML(a.status)+'</span><br><small>'+escHTML(dateLabel(a.starts_at))+' · '+escHTML(b?.name||"Barbero")+'</small><br>Servicio: '+escHTML(a.service_name)+'<br>Teléfono: '+escHTML(c?.phone||"No registrado")+'<br>Valor: <b>'+moneyCOP(a.price_cop)+'</b> · Abono: '+moneyCOP(a.deposit_cop)+' · Saldo: '+moneyCOP(balance)+'<br>Pago: '+escHTML(a.payment_status||"pendiente")+' '+wa+'</article>';
+  return '<article class="staff-card"><strong>'+escHTML(c?.name||"Cliente")+'</strong><span class="staff-badge">'+escHTML(a.status)+'</span><br><small>'+escHTML(dateLabel(a.starts_at))+' · '+escHTML(b?.name||"Barbero")+'</small><br>Servicio: '+escHTML(a.service_name)+'<br>Teléfono: '+escHTML(c?.phone||"No registrado")+'<br>Valor: <b>'+moneyCOP(a.price_cop)+'</b> · Abono aprobado: '+moneyCOP(paid)+' · Saldo: '+moneyCOP(balance)+'<br>Pago: '+escHTML(a.payment_status||"pendiente")+' '+wa+'</article>';
  }).join(""):"<div class='staff-status'>No hay citas registradas.</div>";
  staffMessage.textContent="Información actualizada. Se muestran hasta 100 citas recientes.";
  staffPayments.querySelectorAll("[data-proof]").forEach(btn=>btn.addEventListener("click",()=>openPaymentProof(btn.dataset.proof)));
  staffPayments.querySelectorAll("[data-approve]").forEach(btn=>btn.addEventListener("click",()=>reviewPayment(btn.dataset.approve,true)));
  staffPayments.querySelectorAll("[data-reject]").forEach(btn=>btn.addEventListener("click",()=>reviewPayment(btn.dataset.reject,false)));
- staffAppointments.querySelectorAll("[data-whatsapp]").forEach(btn=>btn.addEventListener("click",()=>{const a=appointmentMap.get(btn.dataset.whatsapp);whatsappAppointment(a,customerMap.get(a.customer_id),barberMap.get(a.barber_id));}));
+ staffAppointments.querySelectorAll("[data-whatsapp]").forEach(btn=>btn.addEventListener("click",()=>{const a=appointmentMap.get(btn.dataset.whatsapp);const plist=paymentsByAppointment.get(a.id)||[];const paid=plist.filter(p=>p.status==="approved").reduce((sum,p)=>sum+Number(p.amount_cop||0),0);whatsappAppointment(a,customerMap.get(a.customer_id),barberMap.get(a.barber_id),paid);}));
 }
 async function openPaymentProof(id){
  const target=document.getElementById("proof-"+id);target.textContent="Abriendo comprobante seguro…";
