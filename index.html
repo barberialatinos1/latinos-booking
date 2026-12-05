@@ -246,7 +246,7 @@ async function createBooking() {
     toast("No recibimos confirmación de la reserva. Contacta a la barbería.");
     return;
   }
-  document.getElementById("summary").innerHTML = ` <b>¡Solicitud registrada!</b><br>Estado: <b>Pendiente de confirmación</b><br>Barbero: <b>${barber.name}</b><br>Servicio: <b>${booking.service_name}</b><br>Fecha: <b>${date.value}</b><br>Hora: <b>${selectedSlot.time}</b><br>Precio: <b>${fmt(booking.price_cop)}</b><br>Anticipo estimado (30%): <b>${fmt(booking.deposit_cop)}</b><br><br>Número de solicitud: <b>${booking.appointment_id}</b>`;
+  document.getElementById("summary").innerHTML = ` <b>¡Solicitud registrada!</b><br>Estado: <b>Pendiente de confirmación</b><br>Barbero: <b>${barber.name}</b><br>Servicio: <b>${booking.service_name}</b><br>Fecha: <b>${date.value}</b><br>Hora: <b>${selectedSlot.time}</b><br>Precio: <b>${fmt(booking.price_cop)}</b><br>Anticipo estimado (30%): <b>${fmt(booking.deposit_cop)}</b><br><br>Número de solicitud: <b>${booking.appointment_id}</b><br>Código privado de reserva: <b>${booking.booking_code}</b><br><small>Guarda este código; lo necesitarás para consultar tu reserva y enviar el comprobante.</small>`;
   confirmBtn.textContent = "CITA REGISTRADA";
   confirmBtn.disabled = true;
   toast("Tu solicitud quedó registrada. La barbería debe confirmarla.");
