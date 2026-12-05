@@ -534,8 +534,8 @@ async function reviewPayment(id,approve){
  await loadStaffData();toast(approve?"Pago aprobado. La cita quedó confirmada.":"Comprobante rechazado.");
 }
 document.getElementById("staffRefresh").addEventListener("click",()=>loadStaffData().catch(e=>staffMessage.textContent=e.message));
-document.getElementById("calendarPrev").addEventListener("click",()=>{calendarWeekOffset--;renderStaffCalendar(staffAppointmentsCache,new Map(),new Map());});
-document.getElementById("calendarNext").addEventListener("click",()=>{calendarWeekOffset++;renderStaffCalendar(staffAppointmentsCache,new Map(),new Map());});
+document.getElementById("calendarPrev").addEventListener("click",()=>{calendarWeekOffset--;loadStaffData().catch(e=>staffMessage.textContent=e.message);});
+document.getElementById("calendarNext").addEventListener("click",()=>{calendarWeekOffset++;loadStaffData().catch(e=>staffMessage.textContent=e.message);});
 document.getElementById("calendarToday").addEventListener("click",()=>{calendarWeekOffset=0;loadStaffData().catch(e=>staffMessage.textContent=e.message);});
 document.getElementById("calendarBarberFilter").addEventListener("change",()=>loadStaffData().catch(e=>staffMessage.textContent=e.message));
 document.getElementById("staffLogout").addEventListener("click",async()=>{await db.auth.signOut();staffRole=null;staffDashboard.classList.add("staff-hidden");staffLogin.classList.remove("staff-hidden");staffLoginMessage.textContent="Sesión cerrada.";});
