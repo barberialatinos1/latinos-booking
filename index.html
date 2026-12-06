@@ -141,7 +141,21 @@ footer{text-align:center;padding:24px 0 35px;color:#777e87;font-size:11px;letter
       <input id="staffPassword" type="password" autocomplete="current-password" required placeholder="Tu contraseña">
       <button class="staff-btn" id="staffLoginBtn" type="submit">INICIAR SESIÓN</button>
     </form>
+    <button type="button" class="staff-btn secondary" id="forgotStaffPassword" style="width:100%;margin-top:8px">¿OLVIDASTE TU CONTRASEÑA?</button>
     <div id="staffLoginMessage" class="staff-status" aria-live="polite"></div>
+    <form id="staffRecoveryForm" class="staff-hidden" style="margin-top:14px">
+      <h3>Recuperar acceso</h3>
+      <p class="note">Te enviaremos un enlace seguro al correo de tu cuenta para que puedas crear una contraseña nueva.</p>
+      <button type="submit" class="staff-btn" id="sendRecoveryLink" style="width:100%">ENVIAR ENLACE DE RECUPERACIÓN</button>
+    </form>
+    <form id="staffNewPasswordForm" class="staff-hidden" style="margin-top:14px">
+      <h3>Crear nueva contraseña</h3>
+      <label class="label" for="staffNewPassword">Nueva contraseña (mínimo 8 caracteres)</label>
+      <input id="staffNewPassword" type="password" autocomplete="new-password" minlength="8" required>
+      <label class="label" for="staffConfirmPassword">Confirmar contraseña</label>
+      <input id="staffConfirmPassword" type="password" autocomplete="new-password" minlength="8" required>
+      <button type="submit" class="staff-btn" id="saveNewPassword" style="width:100%">GUARDAR NUEVA CONTRASEÑA</button>
+    </form>
   </section>
   <section class="staff-area staff-hidden" id="staffDashboard">
     <div class="staff-grid" style="align-items:center">
@@ -425,6 +439,63 @@ function whatsappAppointment(a,c,b,paid){
  window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(msg),"_blank","noopener");
 }
 staffToggle.addEventListener("click",()=>{staffLogin.classList.toggle("staff-hidden");if(!staffDashboard.classList.contains("staff-hidden"))staffDashboard.classList.add("staff-hidden");});
+const forgotStaffPassword=document.getElementById("forgotStaffPassword");
+const staffRecoveryForm=document.getElementById("staffRecoveryForm");
+const staffNewPasswordForm=document.getElementById("staffNewPasswordForm");
+forgotStaffPassword.addEventListener("click",()=>{
+ const email=document.getElementById("staffEmail").value.trim();
+ if(!email){staffLoginMessage.textContent="Escribe primero el correo de tu cuenta para enviarte el enlace.";document.getElementById("staffEmail").focus();return;}
+ staffRecoveryForm.classList.remove("staff-hidden");
+ staffNewPasswordForm.classList.add("staff-hidden");
+ staffLoginMessage.textContent="Solicita el enlace para recuperar el acceso de esta cuenta.";
+});
+staffRecoveryForm.addEventListener("submit",async ev=>{
+ ev.preventDefault();
+ const email=document.getElementById("staffEmail").value.trim();
+ const btn=document.getElementById("sendRecoveryLink");
+ if(!email){staffLoginMessage.textContent="Escribe el correo de tu cuenta.";return;}
+ btn.disabled=true;btn.textContent="ENVIANDO…";staffLoginMessage.textContent="Solicitando enlace seguro…";
+ try{
+  const redirectTo=window.location.origin+window.location.pathname+"?recovery=1";
+  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo});
+  if(error)throw error;
+  staffLoginMessage.textContent="Si el correo corresponde a una cuenta registrada, recibirás un enlace para crear una contraseña nueva. Revisa también spam.";
+ }catch(e){staffLoginMessage.textContent=e.message||"No se pudo solicitar el enlace. Inténtalo de nuevo.";}
+ finally{btn.disabled=false;btn.textContent="ENVIAR ENLACE DE RECUPERACIÓN";}
+});
+staffNewPasswordForm.addEventListener("submit",async ev=>{
+ ev.preventDefault();
+ const password=document.getElementById("staffNewPassword").value;
+ const confirmation=document.getElementById("staffConfirmPassword").value;
+ const btn=document.getElementById("saveNewPassword");
+ if(password.length<8){staffLoginMessage.textContent="La contraseña debe tener al menos 8 caracteres.";return;}
+ if(password!==confirmation){staffLoginMessage.textContent="Las contraseñas no coinciden.";return;}
+ btn.disabled=true;btn.textContent="GUARDANDO…";
+ try{
+  const {error}=await db.auth.updateUser({password});
+  if(error)throw error;
+  staffLoginMessage.textContent="Contraseña actualizada. Abriendo tu panel…";
+  staffRecoveryForm.classList.add("staff-hidden");staffNewPasswordForm.classList.add("staff-hidden");
+  staffLoginForm.classList.remove("staff-hidden");
+  document.getElementById("staffPassword").value="";
+  await initializeStaff();
+  toast("Tu contraseña fue actualizada correctamente.");
+ }catch(e){staffLoginMessage.textContent=e.message||"No se pudo actualizar la contraseña.";}
+ finally{btn.disabled=false;btn.textContent="GUARDAR NUEVA CONTRASEÑA";}
+});
+db.auth.onAuthStateChange(async(event,session)=>{
+ if(event==="PASSWORD_RECOVERY"){
+  staffLogin.classList.remove("staff-hidden");
+  staffLoginForm.classList.add("staff-hidden");
+  staffRecoveryForm.classList.add("staff-hidden");
+  staffNewPasswordForm.classList.remove("staff-hidden");
+  staffLoginMessage.textContent="Enlace verificado. Crea tu nueva contraseña.";
+ }
+ if(!session&&staffRole){
+  if(staffRealtimeChannel){db.removeChannel(staffRealtimeChannel);staffRealtimeChannel=null;}
+  staffRole=null;staffDashboard.classList.add("staff-hidden");staffLogin.classList.remove("staff-hidden");
+ }
+});
 document.getElementById("staffLoginForm").addEventListener("submit",async ev=>{
  ev.preventDefault();const btn=document.getElementById("staffLoginBtn");btn.disabled=true;staffLoginMessage.textContent="Verificando acceso…";
  try{
@@ -541,7 +612,7 @@ document.getElementById("calendarNext").addEventListener("click",()=>{calendarWe
 document.getElementById("calendarToday").addEventListener("click",()=>{calendarWeekOffset=0;loadStaffData().catch(e=>staffMessage.textContent=e.message);});
 document.getElementById("calendarBarberFilter").addEventListener("change",()=>loadStaffData().catch(e=>staffMessage.textContent=e.message));
 document.getElementById("staffLogout").addEventListener("click",async()=>{if(staffRealtimeChannel){await db.removeChannel(staffRealtimeChannel);staffRealtimeChannel=null;}await db.auth.signOut();staffRole=null;staffDashboard.classList.add("staff-hidden");staffLogin.classList.remove("staff-hidden");staffLoginMessage.textContent="Sesión cerrada.";});
-db.auth.onAuthStateChange(async(_event,session)=>{if(!session&&staffRole){if(staffRealtimeChannel){db.removeChannel(staffRealtimeChannel);staffRealtimeChannel=null;}staffRole=null;staffDashboard.classList.add("staff-hidden");staffLogin.classList.remove("staff-hidden");}});
+
 
 </script>
 </body></html>
