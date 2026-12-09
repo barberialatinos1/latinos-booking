@@ -175,12 +175,15 @@ footer{text-align:center;padding:24px 0 35px;color:#777e87;font-size:11px;letter
     </form>
   </section>
   <section class="staff-area staff-hidden" id="staffDashboard">
-    <div class="staff-grid" style="align-items:center">
-      <div><h2 id="staffWelcome">Panel del equipo</h2><small id="staffRole"></small></div>
-      <div style="text-align:right"><button type="button" class="staff-btn secondary" id="staffRefresh">ACTUALIZAR</button><button type="button" class="staff-btn secondary" id="staffLogout">CERRAR SESIÓN</button></div>
+    <div class="dashboard-head">
+      <div class="dashboard-brand"><span class="portal-kicker" id="dashboardEyebrow">LATINOS · ESPACIO DE TRABAJO</span><h2 id="staffWelcome">Panel del equipo</h2><small id="staffRole"></small></div>
+      <div class="dashboard-actions"><button type="button" class="staff-btn secondary" id="staffRefresh">↻ ACTUALIZAR</button><button type="button" class="staff-btn secondary" id="staffLogout">CERRAR SESIÓN</button></div>
     </div>
     <div id="staffMessage" class="staff-status" aria-live="polite"></div>
-    <div id="staffPayments"></div>
+    <div class="dashboard-section-label"><span>RESUMEN DE ACTIVIDAD</span><small>Datos de tus reservas</small></div>
+    <div class="staff-metrics" id="staffMetrics" aria-live="polite"></div>
+    <div class="dashboard-block" id="paymentsBlock"><div class="dashboard-section-label"><span id="paymentsHeading">PAGOS Y COMPROBANTES</span><small>Revisión y seguimiento</small></div><div id="staffPayments"></div></div>
+    <div class="dashboard-block"><div class="dashboard-section-label"><span>AGENDA SEMANAL</span><small>Vista de calendario</small></div>
     <h3 class="staff-section-title">Calendario de reservas</h3>
     <div class="staff-calendar-toolbar">
       <button type="button" id="calendarPrev">‹ Semana anterior</button>
@@ -194,8 +197,9 @@ footer{text-align:center;padding:24px 0 35px;color:#777e87;font-size:11px;letter
     </div>
     <div id="calendarRange" class="staff-status"></div>
     <div id="staffCalendar" class="staff-calendar-scroll"></div>
-    <h3 class="staff-section-title">Solicitudes y citas</h3>
+    <div class="dashboard-section-label"><span id="appointmentsHeading">RESERVAS Y CLIENTES</span><small>Detalle de cada cita</small></div>
     <div id="staffAppointments"></div>
+    </div>
   </section>
 </div>
 <footer>LATINOS BOOKING · CL. 17A NORTE #6-64 · GRANADA, CALI</footer>
@@ -553,8 +557,11 @@ async function initializeStaff(){
  if(staffRole==="barber"){filter.value=staffBarberId;filter.disabled=true;}else{filter.disabled=false;filter.value="all";}
  calendarWeekOffset=0;
  const {data:{user}}=await db.auth.getUser();
- document.getElementById("staffWelcome").textContent=staffRole==="admin"?"Panel de administración":"Panel de "+staffBarberName;
+ document.getElementById("staffWelcome").textContent=staffRole==="admin"?"Panel de administración":"Mi jornada, "+staffBarberName;
  document.getElementById("staffRole").textContent=(user?.email||"")+" · "+(staffRole==="admin"?"Administrador":"Barbero");
+ document.getElementById("dashboardEyebrow").textContent=staffRole==="admin"?"LATINOS · CONTROL DEL NEGOCIO":"LATINOS · PORTAL DEL BARBERO";
+ document.getElementById("paymentsHeading").textContent=staffRole==="admin"?"COMPROBANTES POR REVISAR":"MIS PAGOS REGISTRADOS";
+ document.getElementById("appointmentsHeading").textContent=staffRole==="admin"?"RESERVAS Y CLIENTES":"MIS CITAS";
  staffLogin.classList.add("staff-hidden");staffDashboard.classList.remove("staff-hidden");staffLoginMessage.textContent="";document.body.classList.add("staff-mode");
  await loadStaffData();
  if(!staffRealtimeChannel){staffRealtimeChannel=db.channel("latinos-staff-calendar").on("postgres_changes",{event:"*",schema:"public",table:"appointments"},()=>loadStaffData().catch(e=>staffMessage.textContent=e.message)).subscribe();}
@@ -564,6 +571,12 @@ async function loadStaffData(){
  const {data:appointments,error:aErr}=await db.from("appointments").select("id,customer_id,barber_id,starts_at,ends_at,status,payment_status,deposit_cop,service_name,price_cop").order("starts_at",{ascending:false}).limit(300);
  if(aErr)throw aErr;
  staffAppointmentsCache=appointments||[];
+ const todayKey=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Bogota",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+ const todayCount=staffAppointmentsCache.filter(a=>new Intl.DateTimeFormat("en-CA",{timeZone:"America/Bogota",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(a.starts_at))===todayKey&&a.status!=="cancelled").length;
+ const pendingCount=staffAppointmentsCache.filter(a=>a.status==="pending").length;
+ const confirmedCount=staffAppointmentsCache.filter(a=>a.status==="confirmed").length;
+ const metricItems=[{label:"Citas de hoy",value:todayCount,detail:"Agenda del día",icon:"◷"},{label:"Por confirmar",value:pendingCount,detail:"Solicitudes pendientes",icon:"◌"},{label:"Confirmadas",value:confirmedCount,detail:"Citas aprobadas",icon:"✓"},{label:"En agenda",value:staffAppointmentsCache.filter(a=>a.status!=="cancelled").length,detail:"Reservas activas",icon:"▦"}];
+ document.getElementById("staffMetrics").innerHTML=metricItems.map(m=>'<article class="metric-card"><span class="metric-icon">'+m.icon+'</span><span class="metric-label">'+m.label+'</span><strong>'+m.value+'</strong><small>'+m.detail+'</small></article>').join("");
  const ids=[...new Set(staffAppointmentsCache.map(a=>a.customer_id).filter(Boolean))];
  const barberIds=[...new Set(staffAppointmentsCache.map(a=>a.barber_id).filter(Boolean))];
  const [{data:customers,error:cErr},{data:barbers,error:bErr},{data:payments,error:pErr}]=await Promise.all([
