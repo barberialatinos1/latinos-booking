@@ -1,0 +1,39 @@
+/* LATINOS BOOKING — visual refresh */
+:root{--bg:#080b0d;--surface:#101719;--surface2:#162124;--line:#2b3b3e;--white:#f5f7f6;--muted:#aab8b8;--cyan:#4de1df;--red:#ef5965;--gold:#e8c47b;--radius:18px}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 50% -15%,#193238 0,transparent 48%),var(--bg);color:var(--white);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.005em}
+header{position:sticky;top:0;z-index:20;background:rgba(8,11,13,.9);backdrop-filter:blur(18px);border-bottom:1px solid rgba(77,225,223,.14)}
+.wrap{width:min(880px,calc(100% - 32px))}
+.top{min-height:76px}.logo{width:152px;max-height:62px}.tag{font-size:9px;line-height:1.6;letter-spacing:.18em;color:#b5c5c4}
+.hero{padding:38px 0 24px}.hero h1{font-size:clamp(28px,6vw,42px);font-weight:850;letter-spacing:.055em;line-height:1.08}.hero p{font-size:14px;color:#b7c4c3}
+.progress{gap:7px;margin:24px 0}.progress span{height:4px;background:#263538}.progress span.done{background:linear-gradient(90deg,var(--cyan),#a8eee6)}
+.panel{background:linear-gradient(145deg,rgba(20,31,34,.96),rgba(13,19,21,.98));border:1px solid #2b4043;border-radius:var(--radius);padding:clamp(17px,3.5vw,25px);margin-bottom:16px;box-shadow:0 14px 35px rgba(0,0,0,.16)}
+.step-title{font-size:17px;font-weight:760;letter-spacing:.01em}.step-no{width:30px;height:30px;border:1px solid #477579;color:var(--cyan);font-weight:750}
+.grid{gap:12px}.pick{border:1px solid #34494c;border-radius:14px;background:#0d1517;padding:16px;transition:.18s}.pick strong{font-size:15px}.pick small{font-size:12px}.pick:hover,.service:hover,.slot:hover{border-color:#6badaa;transform:translateY(-1px)}.pick.active,.service.active,.slot.active{border-color:var(--cyan);background:linear-gradient(145deg,#173033,#102023);box-shadow:0 0 0 1px rgba(77,225,223,.14)}
+.service-list{gap:10px}.service{border:1px solid #304346;border-radius:13px;background:#0d1517;padding:15px;transition:.18s}.service span{font-size:14px;font-weight:650}.service small{font-size:11px}.service b{color:#d5f3ef;font-size:14px}
+input,.staff-area input,.staff-area select,.staff-area textarea{background:#0b1214;border:1px solid #34484b;border-radius:12px;color:#f5f7f6;min-height:46px;font:inherit;outline:none;transition:border .18s,box-shadow .18s}
+input:focus,.staff-area input:focus,.staff-area select:focus,.staff-area textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(77,225,223,.12)}
+.label{font-size:11px;font-weight:750;letter-spacing:.09em;text-transform:uppercase;color:#bdccca}
+.slots{grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:9px}.slot{border:1px solid #34484b;border-radius:11px;background:#0b1315;padding:12px 5px;font-weight:700;transition:.18s}
+.summary{font-size:13px;line-height:2;color:#cbd5d3}.summary b{color:#fff}.total{color:var(--cyan)}
+.btn,.staff-btn{border-radius:12px;min-height:46px;font-weight:800;letter-spacing:.035em;transition:transform .16s,filter .16s,background .16s}.btn.primary,.staff-btn:not(.secondary){background:linear-gradient(110deg,#b7f1e9,#58d7d3);border:1px solid #9dece5;color:#071214;box-shadow:0 8px 22px rgba(77,225,223,.12)}.btn:not(.primary),.staff-btn.secondary{background:#172629;border:1px solid #385256;color:#e7f4f2}.btn:hover,.staff-btn:hover{filter:brightness(1.08);transform:translateY(-1px)}.btn:disabled,.staff-btn:disabled{opacity:.45;transform:none}
+.note{color:#9eaeac;font-size:11px;line-height:1.7}.payment-options{gap:10px}.payment-choice{border-radius:12px;border-color:#34484b;background:#0b1315}.payment-choice.active{border-color:var(--cyan);background:#173033}.payment-choice b{font-size:20px;color:#e9fffc}.paybox{background:linear-gradient(145deg,#102326,#0e1719);border:1px solid #3c686a;border-radius:15px;padding:18px}.paybox h3{font-weight:800}.statusline{color:#c7d8d6}
+.staff-entry{width:min(1180px,calc(100% - 32px));margin:34px auto}.staff-toggle{border:1px solid #426467!important;background:linear-gradient(110deg,#142629,#111a1c)!important;color:#e8f7f5!important;border-radius:13px!important;padding:16px!important;letter-spacing:.08em;font-size:12px;cursor:pointer}
+.staff-area{background:linear-gradient(145deg,#101a1d,#0b1214);border:1px solid #2c4448;border-radius:20px;padding:clamp(16px,3vw,26px);box-shadow:0 18px 45px rgba(0,0,0,.2)}
+.staff-area h2{font-size:23px;font-weight:850;letter-spacing:-.02em}.staff-area h3{font-size:16px;font-weight:800}.staff-grid{gap:14px}
+.staff-card{background:linear-gradient(145deg,#162326,#10191b);border:1px solid #30484b;border-radius:14px;padding:16px;line-height:1.8;margin:12px 0}.staff-card strong{font-size:15px}.staff-card small{color:#aabfbd}.staff-badge{border-color:#42686a;color:#aaf1e8;background:#102427;padding:3px 10px;font-weight:750}
+.staff-status{background:#142326;border:1px solid #2c4a4d;border-radius:11px;color:#cce3e0;padding:12px}
+.staff-calendar-toolbar{gap:9px}.staff-calendar-toolbar button,.staff-calendar-toolbar select{border-radius:10px;border:1px solid #385256;background:#172629;color:#edf8f6;padding:11px 13px}
+.staff-calendar-scroll{border-radius:14px;border-color:#30484b}.staff-cal-head{background:#17282b;color:#dff7f3}.staff-cal-day{background:repeating-linear-gradient(to bottom,transparent 0,transparent 59px,#243638 60px)}.staff-cal-event{border-radius:8px;box-shadow:0 3px 8px rgba(0,0,0,.2)}
+.staff-section-title{font-size:18px!important;margin-top:26px!important}
+footer{color:#7f9290;padding:28px 0 40px}
+#installAppBtn{position:fixed;right:16px;bottom:18px;z-index:50;border:1px solid #a7eee6;border-radius:999px;padding:13px 17px;background:linear-gradient(110deg,#b7f1e9,#58d7d3);color:#071214;font-size:12px;font-weight:850;letter-spacing:.04em;box-shadow:0 8px 28px rgba(0,0,0,.4);cursor:pointer}
+body.staff-mode{background:radial-gradient(ellipse at 50% -10%,#193238 0,transparent 45%),#080b0d}
+body.staff-mode header,body.staff-mode main.wrap,body.staff-mode footer,body.staff-mode #paymentPanel{display:none!important}
+body.staff-mode .staff-entry{margin:20px auto;width:min(1240px,calc(100% - 28px))}
+body.staff-mode .staff-toggle{display:none}
+body.staff-mode #staffDashboard{display:block!important;min-height:calc(100dvh - 40px)}
+body.staff-mode #installAppBtn{display:none}
+@media(min-width:900px){.wrap{width:min(900px,calc(100% - 48px))}.hero{padding-top:48px}.staff-calendar{min-width:900px}}
+@media(max-width:600px){.top{min-height:66px}.logo{width:118px}.tag{font-size:8px}.hero{padding-top:28px}.panel{border-radius:15px}.staff-entry{margin:22px auto}.staff-area{border-radius:16px}.staff-grid{grid-template-columns:1fr}.staff-grid>div[style*="text-align:right"]{text-align:left!important}.staff-btn{width:100%}.staff-actions{display:grid;grid-template-columns:1fr}.staff-calendar-toolbar>*{min-width:0}.staff-calendar-toolbar button{font-size:11px;padding:9px 7px}#installAppBtn{right:12px;bottom:12px;padding:12px 15px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
