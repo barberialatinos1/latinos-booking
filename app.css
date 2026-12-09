@@ -37,3 +37,94 @@ body.staff-mode #installAppBtn{display:none}
 @media(min-width:900px){.wrap{width:min(900px,calc(100% - 48px))}.hero{padding-top:48px}.staff-calendar{min-width:900px}}
 @media(max-width:600px){.top{min-height:66px}.logo{width:118px}.tag{font-size:8px}.hero{padding-top:28px}.panel{border-radius:15px}.staff-entry{margin:22px auto}.staff-area{border-radius:16px}.staff-grid{grid-template-columns:1fr}.staff-grid>div[style*="text-align:right"]{text-align:left!important}.staff-btn{width:100%}.staff-actions{display:grid;grid-template-columns:1fr}.staff-calendar-toolbar>*{min-width:0}.staff-calendar-toolbar button{font-size:11px;padding:9px 7px}#installAppBtn{right:12px;bottom:12px;padding:12px 15px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+/* LATINOS BOOKING — polish pass 02 */
+:root{
+  --bg:#070a0c;--surface:#101719;--surface2:#172326;
+  --line:#2a3c40;--white:#f4f8f7;--muted:#a8b8b6;
+  --cyan:#72e5dc;--red:#e95c69;--gold:#e8c47b;
+  --radius:20px;
+}
+body{
+  background:
+    radial-gradient(ellipse at 50% -18%,rgba(65,151,151,.22),transparent 43%),
+    radial-gradient(ellipse at 100% 48%,rgba(107,40,48,.08),transparent 34%),
+    var(--bg);
+}
+header{border-bottom-color:rgba(114,229,220,.18);box-shadow:0 8px 28px rgba(0,0,0,.16)}
+.top{min-height:82px}
+.tag{font-weight:750}
+.hero{padding-top:44px;padding-bottom:28px}
+.hero h1{
+  letter-spacing:.085em;
+  text-shadow:0 8px 32px rgba(114,229,220,.10);
+}
+.hero p{max-width:440px;margin:0 auto;line-height:1.7}
+.progress{max-width:620px;margin:26px auto 20px}
+.progress span.done{background:linear-gradient(90deg,#72e5dc,#c2f5e9)}
+.panel{
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(145deg,rgba(20,32,35,.97),rgba(12,19,21,.99));
+  border-color:rgba(117,159,158,.25);
+  box-shadow:0 16px 42px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.025);
+}
+.step-title{letter-spacing:.005em}
+.step-no{background:rgba(114,229,220,.06);box-shadow:0 0 18px rgba(114,229,220,.07)}
+.pick,.service,.slot,.payment-choice{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.025);
+}
+.pick,.service{min-height:66px}
+.pick.active,.service.active,.slot.active,.payment-choice.active{
+  border-color:#72e5dc;
+  box-shadow:0 0 0 1px rgba(114,229,220,.13),0 8px 24px rgba(41,135,131,.09);
+}
+.pick small,.service small{line-height:1.5}
+.service b{font-variant-numeric:tabular-nums;color:#d8f5ef}
+.field{margin:18px 0}
+input{min-height:48px}
+input::placeholder,.staff-area input::placeholder{color:#71817f}
+.slots{gap:10px}
+.slot{min-height:44px}
+.summary{padding:4px 0}
+.total{color:var(--cyan)}
+.btn.primary{
+  background:linear-gradient(110deg,#c6f5e9,#69ded5);
+  border-color:#b2eee5;color:#071214;
+  box-shadow:0 10px 26px rgba(73,190,180,.15);
+}
+.btn.primary:active,.staff-btn:active{transform:translateY(1px)}
+.payment-choice{min-height:72px}
+.paybox{box-shadow:inset 0 1px 0 rgba(255,255,255,.035)}
+.staff-entry{margin-top:42px;margin-bottom:38px}
+.staff-toggle{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  min-height:56px;text-align:center;
+}
+.staff-toggle::before{content:"✦";color:var(--cyan);font-size:15px}
+.staff-area{border-color:rgba(114,229,220,.22)}
+.staff-card{box-shadow:inset 0 1px 0 rgba(255,255,255,.025)}
+.staff-section-title{letter-spacing:.01em}
+.staff-calendar-toolbar button:hover,.staff-btn.secondary:hover{
+  border-color:#72e5dc;color:#dffffa;
+}
+.staff-status{line-height:1.65}
+footer{letter-spacing:.12em;line-height:1.8}
+#installAppBtn{border:1px solid #c7f7ee;box-shadow:0 10px 30px rgba(0,0,0,.35),0 4px 18px rgba(80,205,194,.16)}
+@media(min-width:760px){
+  .wrap{width:min(900px,calc(100% - 56px))}
+  main.wrap{padding-bottom:12px}
+  .panel{padding:26px}
+}
+@media(max-width:600px){
+  .hero{padding-top:34px}
+  .hero h1{font-size:clamp(27px,8vw,36px)}
+  .panel{margin-bottom:13px}
+  .pick,.service{min-height:62px;padding:14px}
+  .staff-entry{margin-top:30px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .panel,.staff-area{animation:latinos-rise .42s ease both}
+  @keyframes latinos-rise{from{opacity:.78;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+}
