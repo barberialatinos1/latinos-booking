@@ -94,40 +94,13 @@ footer{text-align:center;padding:24px 0 35px;color:#777e87;font-size:11px;letter
 <div class="field"><label class="label" for="date">Fecha de tu cita</label><input id="date" type="date"></div><div class="field"><span class="label">Horarios disponibles</span><div class="slots" id="slots"><p class="note">Selecciona fecha para consultar disponibilidad.</p></div></div>
 <p class="note">Los horarios se consultan en tiempo real, en intervalos de 10 minutos y según la disponibilidad real de la barbería.</p>
 <div class="wizard-actions"><button class="btn secondary wizard-back" type="button" data-back="2">← VOLVER</button><button class="btn primary wizard-next" type="button" data-next="4">CONTINUAR A TUS DATOS →</button></div></section>
-<section class="panel wizard-step" data-step="4" hidden><h2 class="step-title"><span class="step-no">4</span> Tus datos para agendar</h2>
-<div class="field"><label class="label" for="name">Nombre completo</label><input id="name" placeholder="Escribe tu nombre" autocomplete="name" required></div>
-<div class="field"><label class="label" for="phone">WhatsApp</label><input id="phone" type="tel" placeholder="Ej. 300 123 4567" autocomplete="tel" required></div>
-<div class="field"><label class="label" for="email">Correo electrónico (opcional)</label><input id="email" type="email" placeholder="tu correo"></div>
-<h3 class="step-title">Resumen de tu cita</h3><div class="summary" id="summary"></div>
-<div class="wizard-actions"><button class="btn secondary wizard-back" type="button" data-back="3">← VOLVER</button><button class="btn primary" id="confirm" type="button" disabled>CONFIRMAR RESERVA</button></div>
-<p class="note">Selecciona cuánto deseas adelantar. La cita se confirmará cuando la barbería verifique el pago.</p></section>
+<section class="panel wizard-step" data-step="4" hidden>
+<h2 class="step-title"><span class="step-no">4</span> Realiza tu anticipo</h2><div class="summary" id="paymentSummary"></div>
+<div class="payment-options" id="paymentOptions"><button type="button" class="payment-choice active" data-pct="30"><b>30%</b><small>Anticipo</small></button><button type="button" class="payment-choice" data-pct="50"><b>50%</b><small>Mitad</small></button><button type="button" class="payment-choice" data-pct="100"><b>100%</b><small>Completo</small></button></div>
+<div class="paybox"><h3>Transferencia Bre-B / Nequi</h3><p class="statusline">Escanea este QR desde la app de tu banco o utiliza la llave Bre-B. En esta versión solo se reciben transferencias.</p><img alt="QR Bre-B / Nequi de Barbería Latinos" src="data:image/png;base64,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" style="display:block;width:min(100%,280px);height:auto;margin:14px auto;background:white;padding:10px;border-radius:12px"><p><b>Titular:</b> BARBERIA LATINOS JHONATHAN FREITES</p><p><b>Llave Bre-B:</b> <strong style="font-size:1.25rem;letter-spacing:.08em">0093379814</strong></p><label class="label" for="actualAmount">Valor a transferir (COP)</label><input id="actualAmount" type="number" min="1" step="1" required><input id="paymentMethod" type="hidden" value="nequi"><label class="label" for="receiptFile">Adjunta el comprobante (JPG, PNG o WEBP; máximo 5 MB)</label><input id="receiptFile" type="file" accept="image/jpeg,image/png,image/webp" required><p class="note">El comprobante queda pendiente de verificación. La cita no se confirma hasta validar el ingreso.</p><div id="receiptResult" class="statusline" aria-live="polite"></div></div>
+<div class="wizard-actions"><button class="btn secondary wizard-back" type="button" data-back="3">← VOLVER</button><button class="btn primary wizard-next" type="button" data-next="5">CONTINUAR A TUS DATOS →</button></div></section>
+<section class="panel wizard-step" data-step="5" hidden><h2 class="step-title"><span class="step-no">5</span> Tus datos para agendar</h2><div class="field"><label class="label" for="name">Nombre completo</label><input id="name" placeholder="Escribe tu nombre" autocomplete="name" required></div><div class="field"><label class="label" for="phone">WhatsApp</label><input id="phone" type="tel" placeholder="Ej. 300 123 4567" autocomplete="tel" required></div><div class="field"><label class="label" for="email">Correo electrónico (opcional)</label><input id="email" type="email" placeholder="tu correo"></div><h3 class="step-title">Resumen de tu cita</h3><div class="summary" id="summary"></div><div class="wizard-actions"><button class="btn secondary wizard-back" type="button" data-back="4">← VOLVER</button><button class="btn primary" id="confirm" type="button" disabled>ENVIAR RESERVA Y COMPROBANTE</button></div><p class="note">La reserva queda pendiente hasta que la barbería verifique la transferencia.</p></section>
 </main>
-
-<section class="panel hidden" id="paymentPanel">
-<h2 class="step-title"><span class="step-no">5</span> Realiza tu pago</h2>
-<div class="summary" id="paymentSummary"></div>
-<div class="payment-options" id="paymentOptions">
-<button type="button" class="payment-choice active" data-pct="30"><b>30%</b><small>Anticipo</small></button>
-<button type="button" class="payment-choice" data-pct="50"><b>50%</b><small>Mitad</small></button>
-<button type="button" class="payment-choice" data-pct="100"><b>100%</b><small>Completo</small></button>
-</div>
-<div class="paybox">
-<h3>1. Paga por Nequi / Wompi</h3>
-<p class="statusline">Elige el porcentaje y verifica que el valor que ingreses en el enlace coincida con el valor calculado aquí.</p>
-<a class="btn primary" id="wompiLink" href="https://checkout.nequi.wompi.co/l/LRFCpP" target="_blank" rel="noopener">ABRIR PAGO NEQUI / WOMPI</a>
-<h3>2. Adjunta el comprobante</h3>
-<label class="label" for="actualAmount">¿Cuánto pagaste realmente? (COP)</label>
-<input id="actualAmount" type="number" min="1" step="1" placeholder="Ej. 12000">
-<label class="label" for="paymentMethod">Medio utilizado</label>
-<select id="paymentMethod"><option value="wompi">Nequi Negocios / Wompi</option><option value="nequi">Transferencia Nequi</option><option value="transferencia">Transferencia bancaria</option></select>
-<label class="label" for="receiptFile">Foto o captura del comprobante (máx. 5 MB)</label>
-<input id="receiptFile" type="file" accept="image/jpeg,image/png,image/webp">
-<button class="btn primary" id="sendReceipt" type="button">ENVIAR COMPROBANTE</button>
-<p class="note">El sistema registra el valor declarado y el comprobante para revisión. No interpreta automáticamente la imagen ni confirma que el dinero haya llegado. La barbería verificará el pago antes de confirmar tu cita.</p>
-<div id="receiptResult" class="statusline" aria-live="polite"></div>
-</div>
-<div class="actions"><a class="btn" id="whatsappConfirm" target="_blank" rel="noopener">ENVIAR RESUMEN POR WHATSAPP</a></div>
-</section>
 
 <div class="staff-entry">
   <section class="portal-intro" aria-label="Portal LATINOS">
@@ -353,52 +326,30 @@ function renderSummary() {
   confirmBtn.disabled = loadingSlots || !selectedSlot || !selectedService;
 }
 async function createBooking() {
-  const name = document.getElementById("name").value.trim();
-  const phone = document.getElementById("phone").value.trim();
-  const email = document.getElementById("email").value.trim();
-  if (!name || !phone) { toast("Completa tu nombre y WhatsApp."); return; }
-  if (!selectedService || !selectedSlot) { toast("Selecciona un servicio, fecha y horario disponible."); return; }
-  setBusy(true, "REGISTRANDO CITA…");
-  const { data, error } = await db.rpc("create_booking_with_access", {
-    p_barber_id: barber.id,
-    p_service_id: selectedService.id,
-    p_date: date.value,
-    p_start_time: selectedSlot.time,
-    p_customer_name: name,
-    p_customer_phone: phone,
-    p_customer_email: email || null
-  });
-  if (error) {
-    console.error(error);
-    setBusy(false);
-    toast(error.message || "No pudimos registrar la cita. Selecciona otro horario.");
-    await loadSlots();
-    return;
-  }
-  const booking = Array.isArray(data) ? data[0] : data;
-  if (!booking) {
-    setBusy(false);
-    toast("No recibimos confirmación de la reserva. Contacta a la barbería.");
-    return;
-  }
-  bookingRecord = { ...booking, barber: barber.name, date: date.value, time: selectedSlot.time, phone };
-  document.getElementById("summary").innerHTML = `<b>¡Solicitud registrada!</b><br>Estado: <b>Pendiente de pago y verificación</b><br>Barbero: <b>${barber.name}</b><br>Servicio: <b>${booking.service_name}</b><br>Fecha: <b>${date.value}</b><br>Hora: <b>${selectedSlot.time}</b><br>Precio: <b>${fmt(booking.price_cop)}</b><br><br>Número de solicitud: <b>${booking.appointment_id}</b><br>Código privado: <b>${booking.booking_code}</b><br><small>Guarda este código por si necesitas volver a enviar tu comprobante.</small>`;
-  confirmBtn.textContent = "CITA REGISTRADA"; confirmBtn.disabled = true;
-  document.getElementById("paymentPanel").classList.remove("hidden");
-  document.getElementById("paymentOptions").querySelectorAll("[data-pct]").forEach(btn=>btn.onclick=()=>{selectedPaymentPct=Number(btn.dataset.pct);document.getElementById("paymentOptions").querySelectorAll("[data-pct]").forEach(x=>x.classList.toggle("active",x===btn));renderPaymentSummary();});
-  document.getElementById("actualAmount").value = Math.ceil(Number(booking.price_cop)*selectedPaymentPct/100);
-  document.getElementById("sendReceipt").onclick = submitReceipt;
-  const msg = encodeURIComponent(`Hola, registré una cita en LATINOS BOOKING. Reserva: ${booking.appointment_id}. Barbero: ${barber.name}. Servicio: ${booking.service_name}. Fecha: ${date.value} a las ${selectedSlot.time}. Estado: pendiente de pago y verificación.`);
-  document.getElementById("whatsappConfirm").href = `https://wa.me/57${phone.replace(/\\D/g,"")}?text=${msg}`;
-  renderPaymentSummary();
-  toast("Reserva registrada. Ahora puedes realizar el pago y enviar el comprobante.");
+ const name=document.getElementById("name").value.trim(),phone=document.getElementById("phone").value.trim(),email=document.getElementById("email").value.trim();
+ const file=document.getElementById("receiptFile").files[0],amount=Number(document.getElementById("actualAmount").value);
+ const expected=selectedService?Math.ceil(Number(selectedService.price_cop)*selectedPaymentPct/100):0;
+ if(!name||!phone){toast("Completa tu nombre y WhatsApp.");return;}
+ if(!selectedService||!selectedSlot){toast("Selecciona servicio, fecha y horario.");return;}
+ if(!file){toast("Adjunta el comprobante de transferencia.");showWizardStep(4);return;}
+ if(file.size>5*1024*1024||!["image/jpeg","image/png","image/webp"].includes(file.type)){toast("Adjunta JPG, PNG o WEBP de máximo 5 MB.");showWizardStep(4);return;}
+ if(amount!==expected){toast("El valor debe coincidir con el anticipo: "+fmt(expected));showWizardStep(4);return;}
+ setBusy(true,"REGISTRANDO RESERVA…");
+ const {data,error}=await db.rpc("create_booking_with_access",{p_barber_id:barber.id,p_service_id:selectedService.id,p_date:date.value,p_start_time:selectedSlot.time,p_customer_name:name,p_customer_phone:phone,p_customer_email:email||null});
+ if(error){console.error(error);setBusy(false);toast(error.message||"No pudimos registrar la cita.");await loadSlots();return;}
+ const booking=Array.isArray(data)?data[0]:data;
+ if(!booking){setBusy(false);toast("No recibimos confirmación de la reserva.");return;}
+ bookingRecord={...booking,barber:barber.name,date:date.value,time:selectedSlot.time,phone};
+ confirmBtn.textContent="RESERVA REGISTRADA";confirmBtn.disabled=true;
+ document.getElementById("summary").innerHTML=`<b>Solicitud registrada.</b><br>Estado: <b>Pendiente de verificación del pago</b><br>Barbero: <b>${barber.name}</b><br>Servicio: <b>${booking.service_name}</b><br>Fecha: <b>${date.value}</b><br>Hora: <b>${selectedSlot.time}</b><br>Anticipo (${selectedPaymentPct}%): <b>${fmt(expected)}</b><br>Número de solicitud: <b>${booking.appointment_id}</b><br><small>Conserva este número hasta que la barbería confirme el pago.</small>`;
+ const msg=encodeURIComponent(`Hola, registré una cita en LATINOS BOOKING. Reserva: ${booking.appointment_id}. Barbero: ${barber.name}. Servicio: ${booking.service_name}. Fecha: ${date.value} a las ${selectedSlot.time}. Transferencia Bre-B/Nequi por ${fmt(expected)}. Pendiente de verificación.`);
+ document.getElementById("whatsappConfirm")?.setAttribute("href",`https://wa.me/57${phone.replace(/\\D/g,"")}?text=${msg}`);
+ await submitReceipt();setBusy(false);toast("Reserva registrada y comprobante enviado para verificación.");
 }
-
 function renderPaymentSummary(){
- if(!bookingRecord)return;
- const price=Number(bookingRecord.price_cop);
- const expected=Math.ceil(price*selectedPaymentPct/100);
- document.getElementById("paymentSummary").innerHTML=`Servicio: <b>${bookingRecord.service_name}</b><br>Valor total: <b>${fmt(price)}</b><br>Porcentaje elegido: <b>${selectedPaymentPct}%</b><br>Pago esperado: <b>${fmt(expected)}</b><br>Saldo estimado: <b>${fmt(price-expected)}</b>`;
+ if(!selectedService)return;
+ const price=Number(selectedService.price_cop),expected=Math.ceil(price*selectedPaymentPct/100);
+ document.getElementById("paymentSummary").innerHTML=`Servicio: <b>${selectedService.name}</b><br>Precio total: <b>${fmt(price)}</b><br>Anticipo: <b>${selectedPaymentPct}%</b><br>Valor a transferir: <b>${fmt(expected)}</b><br>Saldo restante: <b>${fmt(price-expected)}</b>`;
  document.getElementById("actualAmount").value=expected;
 }
 async function submitReceipt(){
@@ -425,8 +376,10 @@ async function submitReceipt(){
 
 date.addEventListener("change", () => { selectedSlot = null; loadSlots(); });
 function showWizardStep(step){const target=Number(step);document.querySelectorAll(".wizard-step").forEach(section=>{const active=Number(section.dataset.step)===target;section.hidden=!active;section.classList.toggle("active",active);});document.querySelectorAll(".progress span").forEach((bar,i)=>bar.classList.toggle("done",i<target));window.scrollTo({top:document.querySelector(".hero").offsetTop,behavior:"smooth"});}
-document.querySelectorAll(".wizard-next").forEach(button=>button.addEventListener("click",()=>{const next=Number(button.dataset.next);if(next===2&&!barber){toast("Selecciona un barbero para continuar.");return;}if(next===3&&!selectedService){toast("Selecciona el servicio que deseas.");return;}if(next===4&&!selectedSlot){toast("Selecciona una fecha y un horario disponible.");return;}showWizardStep(next);}));
+document.querySelectorAll(".wizard-next").forEach(button=>button.addEventListener("click",()=>{const next=Number(button.dataset.next);if(next===2&&!barber){toast("Selecciona un barbero para continuar.");return;}if(next===3&&!selectedService){toast("Selecciona el servicio que deseas.");return;}if(next===4&&!selectedSlot){toast("Selecciona una fecha y un horario disponible.");return;}if(next===5){renderPaymentSummary();const f=document.getElementById("receiptFile").files[0],v=Number(document.getElementById("actualAmount").value),e=Math.ceil(Number(selectedService.price_cop)*selectedPaymentPct/100);if(!f){toast("Adjunta el comprobante de transferencia.");return;}if(v!==e){toast("El valor a transferir debe ser "+fmt(e)+".");return;}}showWizardStep(next);}));
 document.querySelectorAll(".wizard-back").forEach(button=>button.addEventListener("click",()=>showWizardStep(button.dataset.back)));
+document.querySelectorAll("#paymentOptions [data-pct]").forEach(btn=>btn.addEventListener("click",()=>{selectedPaymentPct=Number(btn.dataset.pct);document.querySelectorAll("#paymentOptions [data-pct]").forEach(x=>x.classList.toggle("active",x===btn));renderPaymentSummary();}));
+document.getElementById("receiptFile").addEventListener("change",()=>{const f=document.getElementById("receiptFile").files[0];document.getElementById("receiptResult").textContent=f?"Comprobante seleccionado: "+f.name:"";});
 if(new URLSearchParams(location.search).get("equipo")==="1")document.body.classList.add("team-access");
 
 ["name","phone","email"].forEach(id => document.getElementById(id).addEventListener("input", renderSummary));
