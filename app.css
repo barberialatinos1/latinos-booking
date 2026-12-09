@@ -145,3 +145,42 @@ footer{letter-spacing:.12em;line-height:1.8}
 .portal-footnote a{color:#72e5dc}
 .login-heading{margin-bottom:18px}
 @media(max-width:560px){.portal-choices{grid-template-columns:1fr}.portal-card{min-height:88px}.portal-intro{margin-top:30px}}
+
+/* Panel de control: jerarquia visual para administrador y barberos */
+#staffDashboard{max-width:1180px;margin:24px auto;padding:clamp(16px,3vw,28px);background:radial-gradient(ellipse at 90% 0%,rgba(57,229,231,.07),transparent 36%),linear-gradient(145deg,#101719,#0b1012);border-color:rgba(114,229,220,.22);box-shadow:0 24px 70px rgba(0,0,0,.3)}
+.dashboard-head{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:4px 0 22px;border-bottom:1px solid #293638}
+.dashboard-brand h2{font-size:clamp(24px,4vw,32px);margin:8px 0 5px;letter-spacing:-.035em}
+.dashboard-brand small{color:#9bb0ae;font-size:12px}
+.dashboard-actions{display:flex;gap:8px;flex-wrap:wrap}
+.dashboard-actions .staff-btn{width:auto;margin:0}
+.dashboard-section-label{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:24px 0 12px}
+.dashboard-section-label span{font-size:10px;letter-spacing:.19em;color:#8de7df;font-weight:800}
+.dashboard-section-label small{font-size:11px;color:#839694}
+.staff-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+.metric-card{position:relative;display:flex;flex-direction:column;gap:7px;min-height:132px;padding:16px;border:1px solid #2b4141;border-radius:14px;background:linear-gradient(145deg,#172326,#11191b);overflow:hidden}
+.metric-icon{font-size:17px;color:#7ce3dc}
+.metric-label{font-size:11px;color:#aabbb8}
+.metric-card strong{font-size:27px;line-height:1.1;color:#f3fbf9;font-variant-numeric:tabular-nums}
+.metric-card small{font-size:10px;color:#7f9692}
+.dashboard-block{margin-top:24px}
+#staffPayments h3{font-size:15px;color:#f0f8f6;margin:0 0 12px}
+#staffPayments .staff-card,#staffAppointments .staff-card{padding:17px;border-color:#2d4242;background:linear-gradient(145deg,#151f21,#101719);border-radius:14px}
+#staffPayments .staff-badge,#staffAppointments .staff-badge{background:#1a3433;color:#9cf1e7;border-color:#38615e;padding:4px 10px}
+#staffAppointments{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+#staffAppointments .staff-card{margin:0;min-width:0}
+#staffDashboard .staff-section-title{font-size:16px;margin:18px 0 12px;color:#edf7f5}
+#staffDashboard .staff-calendar-toolbar{padding:10px;border:1px solid #293b3d;border-radius:12px;background:#111a1c}
+#staffDashboard .staff-calendar-toolbar button{min-height:40px}
+#staffDashboard .staff-status{border:1px solid #2b4141;background:#132022;border-radius:10px}
+#staffDashboard .staff-calendar-scroll{border-color:#2b4141;box-shadow:0 10px 26px #0002}
+#staffDashboard .staff-btn{transition:transform .18s,border-color .18s,background .18s}
+#staffDashboard .staff-btn:hover{transform:translateY(-1px)}
+#staffDashboard .staff-actions{gap:8px}
+@media(max-width:760px){
+ .dashboard-head{align-items:flex-start;flex-direction:column}
+ .dashboard-actions{width:100%}.dashboard-actions .staff-btn{flex:1}
+ .staff-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #staffAppointments{grid-template-columns:1fr}
+ .dashboard-section-label{align-items:flex-start;flex-direction:column;gap:4px}
+}
+@media(max-width:390px){.metric-card{padding:12px;min-height:120px}.metric-card strong{font-size:24px}}
