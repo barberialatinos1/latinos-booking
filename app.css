@@ -128,3 +128,20 @@ footer{letter-spacing:.12em;line-height:1.8}
   .panel,.staff-area{animation:latinos-rise .42s ease both}
   @keyframes latinos-rise{from{opacity:.78;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 }
+
+/* Portales separados por rol, dentro de una sola aplicación */
+.portal-intro{max-width:1080px;margin:42px auto 26px;padding:0 18px}
+.portal-heading{text-align:center;margin:0 auto 22px;max-width:560px}
+.portal-kicker{font-size:10px;letter-spacing:.24em;color:#72e5dc;font-weight:800}
+.portal-heading h2,.login-heading h2{font-size:clamp(23px,5vw,30px);margin:9px 0;color:#f4f8f7}
+.portal-heading p,.login-heading p{color:#a8b8b6;line-height:1.65;font-size:13px}
+.portal-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:820px;margin:auto}
+.portal-card{display:flex;align-items:center;gap:15px;text-align:left;min-height:108px;padding:20px;border:1px solid rgba(114,229,220,.22);border-radius:18px;background:linear-gradient(145deg,#142124,#0d1416);color:#f4f8f7;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s}
+.portal-card:hover{transform:translateY(-2px);border-color:#72e5dc;box-shadow:0 12px 30px #0005}
+.portal-card strong,.portal-card small{display:block}.portal-card strong{font-size:16px}.portal-card small{color:#a8b8b6;font-size:12px;margin-top:6px;line-height:1.45}
+.portal-icon{display:grid;place-items:center;width:46px;height:46px;flex:none;border-radius:14px;background:#72e5dc16;color:#72e5dc;font-size:22px}
+.portal-arrow{margin-left:auto;color:#72e5dc;font-size:22px}
+.portal-footnote{text-align:center;color:#9aabaa;font-size:12px;margin:18px 0}
+.portal-footnote a{color:#72e5dc}
+.login-heading{margin-bottom:18px}
+@media(max-width:560px){.portal-choices{grid-template-columns:1fr}.portal-card{min-height:88px}.portal-intro{margin-top:30px}}
