@@ -437,6 +437,19 @@ loadServices();
 const staffToggle=document.getElementById("staffToggle");
 const staffLogin=document.getElementById("staffLogin");
 const staffDashboard=document.getElementById("staffDashboard");
+const portalIntro=document.querySelector(".portal-intro");
+let selectedPortal=null;
+document.querySelectorAll("[data-portal]").forEach(card=>card.addEventListener("click",()=>{
+ selectedPortal=card.dataset.portal;
+ portalIntro.classList.add("staff-hidden");
+ staffToggle.classList.remove("staff-hidden");
+ staffLogin.classList.remove("staff-hidden");
+ document.getElementById("staffLoginTitle").textContent=selectedPortal==="admin"?"Administración LATINOS":"Acceso de barbero";
+ document.getElementById("loginPortalLabel").textContent=selectedPortal==="admin"?"PORTAL DE ADMINISTRACIÓN":"PORTAL DE BARBEROS";
+ staffLoginMessage.textContent="Ingresa con tu cuenta autorizada.";
+ document.getElementById("staffEmail").focus();
+}));
+
 const staffLoginMessage=document.getElementById("staffLoginMessage");
 const staffMessage=document.getElementById("staffMessage");
 const staffPayments=document.getElementById("staffPayments");
@@ -456,7 +469,14 @@ function whatsappAppointment(a,c,b,paid){
  const msg=["💈 *BARBERÍA LATINOSj.f*","","¡Tu cita ha sido confirmada! ✅","", "📅 Fecha: "+dateLabel(a.starts_at),"✂️ Servicio: "+(a.service_name||"Servicio"),"💈 Barbero: "+(b?.name||"Equipo LATINOS"),"💰 Valor: "+moneyCOP(a.price_cop),"✅ Abono registrado: "+moneyCOP(paid),"💵 Saldo pendiente: "+moneyCOP(Math.max(0,Number(a.price_cop||0)-Number(paid||0))),"","¡Te esperamos! Gracias por elegirnos 🔥"].join("\n");
  window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(msg),"_blank","noopener");
 }
-staffToggle.addEventListener("click",()=>{staffLogin.classList.toggle("staff-hidden");if(!staffDashboard.classList.contains("staff-hidden"))staffDashboard.classList.add("staff-hidden");});
+staffToggle.addEventListener("click",()=>{
+ if(staffRealtimeChannel){db.removeChannel(staffRealtimeChannel);staffRealtimeChannel=null;}
+ if(staffRole)db.auth.signOut();
+ staffRole=null;selectedPortal=null;document.body.classList.remove("staff-mode");
+ staffDashboard.classList.add("staff-hidden");staffLogin.classList.add("staff-hidden");
+ staffToggle.classList.add("staff-hidden");portalIntro.classList.remove("staff-hidden");
+ staffLoginMessage.textContent="";
+});
 const forgotStaffPassword=document.getElementById("forgotStaffPassword");
 const staffRecoveryForm=document.getElementById("staffRecoveryForm");
 const staffNewPasswordForm=document.getElementById("staffNewPasswordForm");
@@ -527,6 +547,7 @@ async function initializeStaff(){
  const {data:roleData,error}=await db.rpc("get_my_staff_role");if(error)throw error;
  const role=Array.isArray(roleData)?roleData[0]:roleData;
  if(!role||!["admin","barber"].includes(role.role)){await db.auth.signOut();throw new Error("Este usuario no tiene permisos de administrador ni barbero.");}
+ if(selectedPortal&&selectedPortal!==role.role){await db.auth.signOut();throw new Error(selectedPortal==="admin"?"Esta cuenta no tiene permisos de administrador. Elige el acceso de barberos.":"Esta cuenta no tiene permisos de barbero. Elige administración.");}
  staffRole=role.role;staffBarberId=role.barber_id;staffBarberName=role.barber_name||"";
  const filter=document.getElementById("calendarBarberFilter");
  if(staffRole==="barber"){filter.value=staffBarberId;filter.disabled=true;}else{filter.disabled=false;filter.value="all";}
