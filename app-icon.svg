@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="112" fill="#080b0d"/>
+<path d="M0 368h512v144H0z" fill="#102326"/>
+<path d="M88 114h62v214H88zM176 114h62v214h-62zM264 114h62v214h-62z" fill="#f5f7f6"/>
+<path d="M352 114h72v214h-72z" fill="#4de1df"/>
+<path d="M88 354h336" stroke="#4de1df" stroke-width="12" stroke-linecap="round"/>
+<text x="256" y="426" fill="#f5f7f6" font-family="Arial,sans-serif" font-size="44" font-weight="800" text-anchor="middle" letter-spacing="5">LATINOS</text>
+</svg>
