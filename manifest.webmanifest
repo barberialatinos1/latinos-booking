@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "LATINOS BOOKING — Barber Studio",
+  "short_name": "LATINOS",
+  "description": "Agenda y administra tus citas en Barbería LATINOSj.f, Cali.",
+  "lang": "es-CO",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#080b0d",
+  "theme_color": "#080b0d",
+  "icons": [
+    { "src": "/app-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
