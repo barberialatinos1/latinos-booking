@@ -146,6 +146,24 @@ footer{text-align:center;padding:24px 0 35px;color:#777e87;font-size:11px;letter
     <div id="staffMessage" class="staff-status" aria-live="polite"></div>
     <div class="dashboard-section-label"><span>RESUMEN DE ACTIVIDAD</span><small>Datos de tus reservas</small></div>
     <div class="staff-metrics" id="staffMetrics" aria-live="polite"></div>
+    <section class="manual-booking-panel" id="manualBookingPanel">
+      <div class="manual-booking-head"><div><span class="portal-kicker">NUEVA CITA</span><h3>Agendar cliente manualmente</h3><p>Registra clientes que llegan al local o escriben por WhatsApp.</p></div><span class="manual-booking-mark">＋</span></div>
+      <button type="button" class="staff-btn" id="toggleManualBooking" aria-expanded="false">＋ AGENDAR CLIENTE</button>
+      <form id="manualBookingForm" class="manual-booking-form staff-hidden">
+        <div class="manual-booking-grid">
+          <label>Nombre del cliente<input id="manualCustomerName" required maxlength="100" placeholder="Nombre completo"></label>
+          <label>WhatsApp<input id="manualCustomerPhone" required inputmode="tel" placeholder="300 123 4567"></label>
+          <label>Correo (opcional)<input id="manualCustomerEmail" type="email" placeholder="cliente@correo.com"></label>
+          <label>Barbero<select id="manualBarber" required></select></label>
+          <label>Servicio<select id="manualService" required></select></label>
+          <label>Fecha<input id="manualDate" type="date" required></label>
+          <label class="manual-slot-label">Hora disponible<select id="manualTime" required disabled><option value="">Selecciona fecha, barbero y servicio</option></select></label>
+        </div>
+        <p class="manual-booking-note">Las citas registradas desde el equipo quedan confirmadas en la agenda. El pago se registra aparte; no se exige comprobante ni anticipo en este formulario.</p>
+        <div class="manual-booking-actions"><button type="submit" class="staff-btn" id="saveManualBooking">GUARDAR CITA</button><button type="button" class="staff-btn secondary" id="cancelManualBooking">CANCELAR</button></div>
+        <p id="manualBookingMessage" class="staff-status" aria-live="polite"></p>
+      </form>
+    </section>
     <div class="dashboard-block" id="paymentsBlock"><div class="dashboard-section-label"><span id="paymentsHeading">PAGOS Y COMPROBANTES</span><small>Revisión y seguimiento</small></div><div id="staffPayments"></div></div>
     <div class="dashboard-block"><div class="dashboard-section-label"><span>AGENDA SEMANAL</span><small>Vista de calendario</small></div>
     <h3 class="staff-section-title">Calendario de reservas</h3>
@@ -614,6 +632,65 @@ document.getElementById("calendarPrev").addEventListener("click",()=>{calendarWe
 document.getElementById("calendarNext").addEventListener("click",()=>{calendarWeekOffset++;loadStaffData().catch(e=>staffMessage.textContent=e.message);});
 document.getElementById("calendarToday").addEventListener("click",()=>{calendarWeekOffset=0;loadStaffData().catch(e=>staffMessage.textContent=e.message);});
 document.getElementById("calendarBarberFilter").addEventListener("change",()=>loadStaffData().catch(e=>staffMessage.textContent=e.message));
+
+// Manual booking tools — authenticated staff only.
+const manualPanel=document.getElementById("manualBookingPanel");
+const manualForm=document.getElementById("manualBookingForm");
+const manualBarber=document.getElementById("manualBarber");
+const manualService=document.getElementById("manualService");
+const manualDate=document.getElementById("manualDate");
+const manualTime=document.getElementById("manualTime");
+const manualMessage=document.getElementById("manualBookingMessage");
+function bogotaTodayKey(){return new Intl.DateTimeFormat("en-CA",{timeZone:"America/Bogota",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());}
+async function setupManualBooking(){
+ manualDate.min=bogotaTodayKey();manualDate.value=bogotaTodayKey();
+ const [{data:barberRows,error:barberError},{data:serviceRows,error:serviceError}]=await Promise.all([
+  db.from("barbers").select("id,name").eq("active",true).order("name"),
+  db.from("services").select("id,name,price_cop,duration_minutes").eq("active",true).order("name")
+ ]);
+ if(barberError)throw barberError;if(serviceError)throw serviceError;
+ manualBarber.innerHTML=(barberRows||[]).map(b=>'<option value="'+b.id+'">'+escHTML(b.name)+'</option>').join("");
+ manualService.innerHTML=(serviceRows||[]).map(x=>'<option value="'+x.id+'">'+escHTML(x.name)+' · '+moneyCOP(x.price_cop)+' · '+x.duration_minutes+' min</option>').join("");
+ if(staffRole==="barber"){
+  manualBarber.value=staffBarberId;manualBarber.disabled=true;
+ }else manualBarber.disabled=false;
+ await refreshManualTimes();
+}
+async function refreshManualTimes(){
+ manualTime.disabled=true;manualTime.innerHTML='<option value="">Consultando disponibilidad…</option>';
+ if(!manualBarber.value||!manualService.value||!manualDate.value)return;
+ const {data,error}=await db.rpc("get_available_slots",{p_barber_id:manualBarber.value,p_service_id:manualService.value,p_date:manualDate.value});
+ if(error){manualTime.innerHTML='<option value="">No se pudo consultar</option>';manualMessage.textContent=error.message;return;}
+ const options=(data||[]).map(row=>{const d=new Date(row.starts_at);return {value:new Intl.DateTimeFormat("en-GB",{timeZone:"America/Bogota",hour:"2-digit",minute:"2-digit",hour12:false}).format(d),label:new Intl.DateTimeFormat("es-CO",{timeZone:"America/Bogota",hour:"numeric",minute:"2-digit",hour12:true}).format(d)};});
+ manualTime.innerHTML=options.length?'<option value="">Selecciona una hora</option>'+options.map(x=>'<option value="'+x.value+'">'+x.label+'</option>').join(""):'<option value="">No hay horarios disponibles</option>';
+ manualTime.disabled=!options.length;
+}
+document.getElementById("toggleManualBooking").addEventListener("click",async()=>{
+ const opening=manualForm.classList.contains("staff-hidden");
+ manualForm.classList.toggle("staff-hidden",!opening);
+ document.getElementById("toggleManualBooking").setAttribute("aria-expanded",String(opening));
+ document.getElementById("toggleManualBooking").textContent=opening?"− OCULTAR FORMULARIO":"＋ AGENDAR CLIENTE";
+ if(opening&&!manualForm.dataset.ready){try{await setupManualBooking();manualForm.dataset.ready="1";}catch(e){manualMessage.textContent=e.message||"No se pudo cargar el formulario.";}}
+});
+[manualBarber,manualService,manualDate].forEach(el=>el.addEventListener("change",refreshManualTimes));
+document.getElementById("cancelManualBooking").addEventListener("click",()=>{manualForm.reset();manualForm.classList.add("staff-hidden");document.getElementById("toggleManualBooking").textContent="＋ AGENDAR CLIENTE";document.getElementById("toggleManualBooking").setAttribute("aria-expanded","false");manualDate.value=bogotaTodayKey();manualMessage.textContent="";refreshManualTimes();});
+manualForm.addEventListener("submit",async ev=>{
+ ev.preventDefault();const btn=document.getElementById("saveManualBooking");btn.disabled=true;btn.textContent="GUARDANDO…";manualMessage.textContent="Validando disponibilidad y registrando la cita…";
+ try{
+  const {data,error}=await db.rpc("create_staff_booking",{
+   p_barber_id:manualBarber.value,p_service_id:manualService.value,p_date:manualDate.value,p_start_time:manualTime.value,
+   p_customer_name:document.getElementById("manualCustomerName").value.trim(),
+   p_customer_phone:document.getElementById("manualCustomerPhone").value.trim(),
+   p_customer_email:document.getElementById("manualCustomerEmail").value.trim()||null
+  });
+  if(error)throw error;
+  const booking=Array.isArray(data)?data[0]:data;
+  manualMessage.textContent="Cita creada y confirmada. "+booking.service_name+" · "+moneyCOP(booking.price_cop)+".";
+  toast("Cita manual registrada correctamente.");
+  manualForm.reset();manualDate.value=bogotaTodayKey();await refreshManualTimes();await loadStaffData();
+ }catch(e){manualMessage.textContent=e.message||"No se pudo registrar la cita.";toast(manualMessage.textContent);await refreshManualTimes();}
+ finally{btn.disabled=false;btn.textContent="GUARDAR CITA";}
+});
 document.getElementById("staffLogout").addEventListener("click",async()=>{if(staffRealtimeChannel){await db.removeChannel(staffRealtimeChannel);staffRealtimeChannel=null;}await db.auth.signOut();staffRole=null;document.body.classList.remove("staff-mode");staffDashboard.classList.add("staff-hidden");staffLogin.classList.remove("staff-hidden");staffLoginMessage.textContent="Sesión cerrada.";});
 
 
