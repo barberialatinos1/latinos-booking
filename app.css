@@ -215,3 +215,146 @@ body.team-access .staff-toggle{display:block;width:min(820px,100%);margin:0 auto
  body.team-access .portal-card{min-height:94px;padding:17px}
  body.team-access .staff-area{padding:20px 16px}
 }
+
+
+/* LATINOS ADMIN — refinement visual premium */
+body.staff-mode{
+  background:
+    radial-gradient(ellipse at 12% 0%,rgba(77,225,223,.13),transparent 34%),
+    radial-gradient(ellipse at 100% 18%,rgba(239,89,101,.07),transparent 28%),
+    #070a0c;
+}
+body.staff-mode .staff-entry{width:min(1320px,calc(100% - 36px));margin:26px auto}
+body.staff-mode #staffDashboard{
+  max-width:1320px;padding:clamp(20px,3vw,36px);
+  border:1px solid rgba(130,174,171,.22);border-radius:26px;
+  background:linear-gradient(145deg,rgba(17,27,29,.98),rgba(8,13,15,.99));
+  box-shadow:0 28px 90px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.035);
+}
+body.staff-mode .dashboard-head{
+  padding:8px 0 26px;border-bottom:1px solid rgba(139,177,173,.17);
+}
+body.staff-mode .dashboard-brand h2{
+  font-size:clamp(28px,4vw,38px);font-weight:850;letter-spacing:-.045em;
+  margin:10px 0 7px;
+}
+body.staff-mode .dashboard-brand small{font-size:12px;color:#9eafad}
+body.staff-mode .dashboard-actions{gap:10px}
+body.staff-mode .dashboard-actions .staff-btn{
+  min-height:42px;padding:0 16px;border-radius:11px;font-size:10px;
+}
+body.staff-mode #staffMessage{
+  margin-top:18px;padding:12px 15px;border-radius:12px;
+  background:rgba(77,225,223,.055);border-color:rgba(77,225,223,.16);
+  font-size:12px;
+}
+body.staff-mode .dashboard-section-label{
+  margin:30px 0 15px;padding-bottom:10px;
+  border-bottom:1px solid rgba(139,177,173,.12);
+}
+body.staff-mode .dashboard-section-label span{
+  font-size:10px;letter-spacing:.2em;color:#72e5dc;
+}
+body.staff-mode .dashboard-section-label small{font-size:11px;color:#819391}
+body.staff-mode .staff-metrics{gap:14px}
+body.staff-mode .metric-card{
+  min-height:150px;padding:20px;border-radius:18px;
+  border:1px solid rgba(126,166,163,.2);
+  background:linear-gradient(150deg,#172326 0%,#101719 78%);
+  box-shadow:0 12px 28px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.035);
+  transition:transform .2s,border-color .2s;
+}
+body.staff-mode .metric-card:hover{transform:translateY(-3px);border-color:rgba(114,229,220,.48)}
+body.staff-mode .metric-icon{
+  display:grid;place-items:center;width:34px;height:34px;border-radius:11px;
+  background:rgba(114,229,220,.09);font-size:18px;
+}
+body.staff-mode .metric-label{font-size:11px;color:#aebcba}
+body.staff-mode .metric-card strong{font-size:clamp(28px,3vw,34px);letter-spacing:-.04em}
+body.staff-mode .metric-card small{font-size:10px;color:#80928f}
+body.staff-mode .dashboard-block{margin-top:30px}
+body.staff-mode #staffPayments,body.staff-mode #staffAppointments{gap:14px}
+body.staff-mode #staffPayments .staff-card,
+body.staff-mode #staffAppointments .staff-card{
+  position:relative;padding:19px;border-radius:16px;
+  border:1px solid rgba(126,166,163,.19);
+  background:linear-gradient(145deg,#172326,#101719);
+  box-shadow:0 10px 25px rgba(0,0,0,.16);
+  line-height:1.85;
+}
+body.staff-mode .staff-card strong{font-size:15px;font-weight:800;color:#f5f8f7}
+body.staff-mode .staff-card small{font-size:11px;color:#9badaa}
+body.staff-mode .staff-badge{
+  display:inline-flex;align-items:center;border-radius:999px;
+  padding:4px 10px;font-size:10px;letter-spacing:.04em;
+}
+body.staff-mode .staff-actions,body.staff-mode .staff-appointment-actions{
+  display:flex;flex-wrap:wrap;gap:9px;margin-top:15px;
+}
+body.staff-mode .staff-btn{
+  min-height:42px;padding:0 15px;border-radius:11px;font-size:10px;
+}
+body.staff-mode .staff-btn.secondary{
+  background:#172528;border-color:#385154;color:#dcebe8;
+}
+body.staff-mode .staff-calendar-toolbar{
+  display:flex;flex-wrap:wrap;align-items:center;gap:9px;
+  padding:12px;border:1px solid rgba(126,166,163,.17);
+  border-radius:15px;background:rgba(16,25,27,.8);
+}
+body.staff-mode .staff-calendar-toolbar button,
+body.staff-mode .staff-calendar-toolbar select{
+  min-height:42px;padding:0 14px;border-radius:10px;
+  border:1px solid #34494b;background:#172326;color:#eaf5f2;
+  font:inherit;font-size:11px;font-weight:700;
+}
+body.staff-mode .staff-calendar-toolbar button:hover{
+  border-color:#72e5dc;color:#9af1e8;
+}
+body.staff-mode #calendarRange{
+  margin:12px 0;padding:12px 15px;border-radius:11px;
+  background:rgba(114,229,220,.055);border-color:rgba(114,229,220,.16);
+  font-size:12px;
+}
+body.staff-mode .staff-calendar-scroll{
+  overflow-x:auto;border:1px solid rgba(126,166,163,.2);
+  border-radius:16px;background:#0d1416;
+}
+body.staff-mode .staff-cal-head{
+  background:#17282b;color:#dff7f3;font-size:11px;font-weight:800;
+}
+body.staff-mode .staff-cal-time{color:#8fa4a1;font-size:10px}
+body.staff-mode .staff-cal-day{
+  background:repeating-linear-gradient(to bottom,transparent 0,transparent 59px,rgba(100,139,136,.16) 60px);
+  border-left:1px solid rgba(100,139,136,.13);
+}
+body.staff-mode .staff-cal-event{
+  padding:6px 8px;border:1px solid rgba(114,229,220,.3);
+  border-left:3px solid #72e5dc;border-radius:9px;
+  background:linear-gradient(120deg,#173638,#142326);
+  color:#edfffc;overflow:hidden;
+}
+body.staff-mode .staff-cal-event strong{font-size:10px}
+body.staff-mode .staff-cal-event span{font-size:9px;color:#b3ceca}
+body.staff-mode .staff-status{border-radius:12px;line-height:1.65}
+body.staff-mode .staff-section-title{font-size:18px!important;font-weight:800;letter-spacing:-.02em}
+@media(max-width:760px){
+ body.staff-mode .staff-entry{width:calc(100% - 18px);margin:12px auto}
+ body.staff-mode #staffDashboard{padding:19px 14px;border-radius:19px}
+ body.staff-mode .dashboard-head{gap:15px;padding-bottom:19px}
+ body.staff-mode .dashboard-actions{display:grid;grid-template-columns:1fr 1fr;width:100%}
+ body.staff-mode .dashboard-actions .staff-btn{width:100%;padding:0 8px;font-size:9px}
+ body.staff-mode .staff-metrics{gap:9px}
+ body.staff-mode .metric-card{min-height:126px;padding:14px;border-radius:14px}
+ body.staff-mode .metric-card strong{font-size:27px}
+ body.staff-mode #staffAppointments{grid-template-columns:1fr}
+ body.staff-mode .staff-calendar-toolbar{display:grid;grid-template-columns:1fr 1fr}
+ body.staff-mode .staff-calendar-toolbar select{grid-column:1/-1;width:100%}
+ body.staff-mode .staff-calendar-toolbar button{width:100%;font-size:10px;padding:0 7px}
+ body.staff-mode .staff-actions,body.staff-mode .staff-appointment-actions{display:grid;grid-template-columns:1fr}
+ body.staff-mode .staff-actions .staff-btn,body.staff-mode .staff-appointment-actions .staff-btn{width:100%}
+}
+@media(max-width:360px){
+ body.staff-mode .metric-card{padding:11px}
+ body.staff-mode .metric-card strong{font-size:24px}
+}
