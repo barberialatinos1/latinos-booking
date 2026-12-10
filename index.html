@@ -572,7 +572,8 @@ async function loadStaffData(){
   const paid=plist.filter(p=>p.status==="approved").reduce((sum,p)=>sum+Number(p.amount_cop||0),0),balance=Math.max(0,Number(a.price_cop||0)-paid);
   const wa=staffRole==="admin"&&a.status==="confirmed"?'<button class="staff-btn" data-whatsapp="'+a.id+'">ENVIAR WHATSAPP</button>':"";
   const decision=staffRole==="admin"&&a.status==="pending"?'<div class="staff-appointment-actions"><button class="staff-btn staff-accept" data-appointment-approve="'+a.id+'">ACEPTAR CITA</button><button class="staff-btn staff-reject" data-appointment-reject="'+a.id+'">RECHAZAR CITA</button></div>':"";
-  return '<article class="staff-card"><strong>'+escHTML(c?.name||"Cliente")+'</strong><span class="staff-badge">'+escHTML(a.status)+'</span><br><small>'+escHTML(dateLabel(a.starts_at))+' · '+escHTML(b?.name||"Barbero")+'</small><br>Servicio: '+escHTML(a.service_name)+'<br>Teléfono: '+escHTML(c?.phone||"No registrado")+'<br>Valor: <b>'+moneyCOP(a.price_cop)+'</b> · Abono aprobado: '+moneyCOP(paid)+' · Saldo: '+moneyCOP(balance)+'<br>Pago: '+escHTML(a.payment_status||"pendiente")+decision+wa+'</article>';
+  const cancelAction=a.status!=="cancelled"?'<div class="staff-appointment-actions"><button class="staff-btn staff-reject" data-cancel-appointment="'+a.id+'">CANCELAR CITA</button></div>':'<small>Esta cita está cancelada; el horario quedó liberado.</small>';
+  return '<article class="staff-card"><strong>'+escHTML(c?.name||"Cliente")+'</strong><span class="staff-badge">'+escHTML(a.status)+'</span><br><small>'+escHTML(dateLabel(a.starts_at))+' · '+escHTML(b?.name||"Barbero")+'</small><br>Servicio: '+escHTML(a.service_name)+'<br>Teléfono: '+escHTML(c?.phone||"No registrado")+'<br>Valor: <b>'+moneyCOP(a.price_cop)+'</b> · Abono aprobado: '+moneyCOP(paid)+' · Saldo: '+moneyCOP(balance)+'<br>Pago: '+escHTML(a.payment_status||"pendiente")+decision+wa+cancelAction+'</article>';
  }).join(""):"<div class='staff-status'>No hay citas registradas.</div>";
  staffMessage.textContent="Agenda actualizada. Se muestran hasta 200 citas recientes.";
  staffPayments.querySelectorAll("[data-proof]").forEach(btn=>btn.addEventListener("click",()=>openPaymentProof(btn.dataset.proof)));
@@ -580,6 +581,7 @@ async function loadStaffData(){
  staffPayments.querySelectorAll("[data-reject]").forEach(btn=>btn.addEventListener("click",()=>reviewPayment(btn.dataset.reject,false)));
  staffAppointments.querySelectorAll("[data-appointment-approve]").forEach(btn=>btn.addEventListener("click",()=>reviewAppointment(btn.dataset.appointmentApprove,"approve")));
  staffAppointments.querySelectorAll("[data-appointment-reject]").forEach(btn=>btn.addEventListener("click",()=>reviewAppointment(btn.dataset.appointmentReject,"reject")));
+ staffAppointments.querySelectorAll("[data-cancel-appointment]").forEach(btn=>btn.addEventListener("click",()=>cancelStaffAppointment(btn.dataset.cancelAppointment)));
  staffAppointments.querySelectorAll("[data-whatsapp]").forEach(btn=>btn.addEventListener("click",()=>{const a=appointmentMap.get(btn.dataset.whatsapp);const plist=paymentsByAppointment.get(a.id)||[];const paid=plist.filter(p=>p.status==="approved").reduce((sum,p)=>sum+Number(p.amount_cop||0),0);whatsappAppointment(a,customerMap.get(a.customer_id),barberMap.get(a.barber_id),paid);}));
 }
 function localDateKey(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");}
@@ -604,6 +606,17 @@ function renderStaffCalendar(appointments,barberMap,customerMap){
   ev.innerHTML='<strong>'+escHTML(d.toLocaleTimeString("es-CO",{hour:"2-digit",minute:"2-digit",hour12:false})+' · '+(c?.name||"Cliente"))+'</strong><span>'+escHTML((b?.name||"")+" · "+(a.service_name||""))+'</span>';
   dayEls[idx]?.appendChild(ev);
  });
+}
+async function cancelStaffAppointment(id){
+ const appointment=staffAppointmentsCache.find(a=>a.id===id);
+ if(!appointment)return;
+ const who=staffRole==="admin"?"¿Confirmas que deseas cancelar esta cita?":"¿Confirmas que deseas cancelar esta cita de tu agenda?";
+ if(!confirm(who+" El horario quedará disponible para nuevas reservas."))return;
+ staffMessage.textContent="Cancelando cita…";
+ const {error}=await db.rpc("cancel_staff_appointment",{p_appointment_id:id});
+ if(error){staffMessage.textContent=error.message||"No se pudo cancelar la cita.";return;}
+ await loadStaffData();
+ toast("Cita cancelada. El horario quedó liberado.");
 }
 async function reviewAppointment(id,decision){
  const action=decision==="approve"?"aceptar":"rechazar";
