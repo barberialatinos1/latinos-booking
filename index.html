@@ -144,6 +144,12 @@ footer{text-align:center;padding:24px 0 35px;color:#777e87;font-size:11px;letter
       <div class="dashboard-actions"><button type="button" class="staff-btn secondary" id="staffRefresh">↻ ACTUALIZAR</button><button type="button" class="staff-btn secondary" id="staffLogout">CERRAR SESIÓN</button></div>
     </div>
     <div id="staffMessage" class="staff-status" aria-live="polite"></div>
+    <section class="staff-card staff-hidden" id="googleCalendarPanel">
+      <h3>Google Calendar</h3>
+      <p>Conecta la cuenta de Google de la barbería para continuar con la sincronización de citas.</p>
+      <button type="button" class="staff-btn" id="connectGoogleCalendar">CONECTAR GOOGLE CALENDAR</button>
+      <p class="staff-status" id="googleCalendarMessage" aria-live="polite">La conexión aún no se ha iniciado.</p>
+    </section>
     <div class="dashboard-section-label"><span>RESUMEN DE ACTIVIDAD</span><small>Datos de tus reservas</small></div>
     <div class="staff-metrics" id="staffMetrics" aria-live="polite"></div>
     <section class="manual-booking-panel" id="manualBookingPanel">
@@ -425,6 +431,22 @@ document.querySelectorAll("[data-portal]").forEach(card=>card.addEventListener("
 
 const staffLoginMessage=document.getElementById("staffLoginMessage");
 const staffMessage=document.getElementById("staffMessage");
+const googleCalendarPanel=document.getElementById("googleCalendarPanel");
+const googleCalendarMessage=document.getElementById("googleCalendarMessage");
+document.getElementById("connectGoogleCalendar").addEventListener("click",async()=>{
+ const button=document.getElementById("connectGoogleCalendar");
+ button.disabled=true;googleCalendarMessage.textContent="Preparando autorización segura con Google…";
+ try{
+  const {data,error}=await db.functions.invoke("google-calendar-oauth-start",{body:{}});
+  if(error)throw error;
+  if(!data?.authorization_url)throw new Error(data?.error||"Google no devolvió la dirección de autorización.");
+  googleCalendarMessage.textContent="Abriendo Google para que autorices el acceso…";
+  window.location.assign(data.authorization_url);
+ }catch(error){
+  googleCalendarMessage.textContent=error?.message||"No se pudo iniciar la conexión. Comprueba que hayas iniciado sesión como administrador.";
+  button.disabled=false;
+ }
+});
 const staffPayments=document.getElementById("staffPayments");
 const staffAppointments=document.getElementById("staffAppointments");
 const staffCalendar=document.getElementById("staffCalendar");
@@ -522,6 +544,7 @@ async function initializeStaff(){
  if(!role||!["admin","barber"].includes(role.role)){await db.auth.signOut();throw new Error("Este usuario no tiene permisos de administrador ni barbero.");}
  if(selectedPortal&&selectedPortal!==role.role){await db.auth.signOut();throw new Error(selectedPortal==="admin"?"Esta cuenta no tiene permisos de administrador. Elige el acceso de barberos.":"Esta cuenta no tiene permisos de barbero. Elige administración.");}
  staffRole=role.role;staffBarberId=role.barber_id;staffBarberName=role.barber_name||"";
+  googleCalendarPanel.classList.toggle("staff-hidden",staffRole!=="admin");
  const filter=document.getElementById("calendarBarberFilter");
  if(staffRole==="barber"){filter.value=staffBarberId;filter.disabled=true;}else{filter.disabled=false;filter.value="all";}
  calendarWeekOffset=0;
