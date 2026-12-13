@@ -420,3 +420,28 @@ body.staff-mode .staff-appointment-card .staff-appointment-actions .staff-btn{fl
 body.staff-mode .staff-appointment-card>[data-whatsapp]{min-height:31px;padding:0 9px;font-size:9px;margin-top:7px}
 @media(max-width:760px){.analytics-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.analytics-metric{padding:11px}.analytics-chart-row{grid-template-columns:58px minmax(0,1fr);gap:7px}body.staff-mode .staff-appointment-card .staff-appointment-actions{display:grid!important;grid-template-columns:1fr 1fr}}
 @media(max-width:360px){.analytics-metric strong{font-size:21px}.analytics-chart-row{grid-template-columns:48px minmax(0,1fr)}.analytics-bar-line{grid-template-columns:43px minmax(0,1fr) 20px;gap:4px}}
+
+
+/* Admin simplificado: se oculta el dashboard de métricas que saturaba el móvil. */
+body.staff-mode #adminAnalyticsPanel{display:none!important}
+body.staff-mode #staffDashboard{max-width:1080px;border-radius:18px}
+body.staff-mode .dashboard-head{padding-bottom:16px}
+body.staff-mode .dashboard-brand h2{font-size:clamp(24px,3.5vw,31px);margin:6px 0}
+body.staff-mode #staffMessage{margin-top:12px}
+body.staff-mode .dashboard-section-label{margin:18px 0 10px}
+body.staff-mode .staff-metrics{gap:8px}
+body.staff-mode .metric-card{min-height:104px;padding:12px;border-radius:12px}
+body.staff-mode .metric-card strong{font-size:24px}
+body.staff-mode .manual-booking-panel{margin:18px 0 22px;padding:18px;border-radius:15px}
+body.staff-mode .manual-booking-head{margin-bottom:12px}
+body.staff-mode .dashboard-block{margin-top:20px}
+@media(max-width:600px){
+ body.staff-mode #staffDashboard{padding:16px 12px;border-radius:15px}
+ body.staff-mode .dashboard-head{gap:12px}
+ body.staff-mode .dashboard-actions{gap:7px}
+ body.staff-mode .dashboard-actions .staff-btn{min-height:38px}
+ body.staff-mode .staff-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.staff-mode .metric-card{min-height:96px;padding:11px}
+ body.staff-mode .metric-card strong{font-size:22px}
+ body.staff-mode .manual-booking-panel{padding:15px 12px}
+}
