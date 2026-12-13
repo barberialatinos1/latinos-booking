@@ -152,14 +152,7 @@ footer{text-align:center;padding:24px 0 35px;color:#777e87;font-size:11px;letter
     </section>
     <div class="dashboard-section-label"><span>RESUMEN DE ACTIVIDAD</span><small>Datos de tus reservas</small></div>
     <div class="staff-metrics" id="staffMetrics" aria-live="polite"></div>
-<section class="admin-analytics staff-hidden" id="adminAnalyticsPanel">
-      <div class="analytics-heading"><div><span class="portal-kicker">CONTROL DEL NEGOCIO</span><h3>Estadísticas de la página</h3><p>Visitas aproximadas y reservas creadas desde la web.</p></div><span class="analytics-icon">▥</span></div>
-      <div class="analytics-metrics" id="analyticsMetrics"><div class="analytics-loading">Cargando estadísticas…</div></div>
-      <div class="analytics-toolbar" role="group" aria-label="Periodo de estadísticas"><button type="button" class="active" data-analytics-period="daily">Diario</button><button type="button" data-analytics-period="weekly">Semanal</button><button type="button" data-analytics-period="monthly">Mensual</button></div>
-      <div class="analytics-chart-head"><strong id="analyticsChartTitle">Actividad diaria</strong><small>Visitas y reservas</small></div>
-      <div id="analyticsChart" class="analytics-chart" aria-live="polite"><div class="analytics-loading">Preparando gráfico…</div></div>
-      <p class="analytics-footnote">Una visita se registra como máximo una vez al día por navegador. No representa necesariamente personas únicas y puede variar si alguien cambia de dispositivo o borra sus datos de navegación.</p><p id="analyticsMessage" class="analytics-message" aria-live="polite"></p>
-    </section>
+
     <section class="manual-booking-panel" id="manualBookingPanel">
       <div class="manual-booking-head"><div><span class="portal-kicker">NUEVA CITA</span><h3>Agendar cliente manualmente</h3><p>Registra clientes que llegan al local o escriben por WhatsApp.</p></div><span class="manual-booking-mark">＋</span></div>
       <button type="button" class="staff-btn" id="toggleManualBooking" aria-expanded="false">＋ AGENDAR CLIENTE</button>
@@ -473,8 +466,6 @@ let staffAppointmentsCache=[];
 let calendarWeekOffset=0;
 let staffRealtimeChannel=null;
 let staffRole=null, staffBarberId=null, staffBarberName="";
-const adminAnalyticsPanel=document.getElementById("adminAnalyticsPanel");
-let analyticsPeriod="daily";
 const moneyCOP=n=>"$"+Number(n||0).toLocaleString("es-CO")+" COP";
 const escHTML=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const dateLabel=v=>new Intl.DateTimeFormat("es-CO",{timeZone:"America/Bogota",dateStyle:"medium",timeStyle:"short"}).format(new Date(v));
@@ -566,7 +557,7 @@ async function initializeStaff(){
  if(selectedPortal&&selectedPortal!==role.role){await db.auth.signOut();throw new Error(selectedPortal==="admin"?"Esta cuenta no tiene permisos de administrador. Elige el acceso de barberos.":"Esta cuenta no tiene permisos de barbero. Elige administración.");}
  staffRole=role.role;staffBarberId=role.barber_id;staffBarberName=role.barber_name||"";
   googleCalendarPanel.classList.toggle("staff-hidden",staffRole!=="admin");
-  adminAnalyticsPanel.classList.toggle("staff-hidden",staffRole!=="admin");
+
  const filter=document.getElementById("calendarBarberFilter");
  if(staffRole==="barber"){filter.value=staffBarberId;filter.disabled=true;}else{filter.disabled=false;filter.value="all";}
  calendarWeekOffset=0;
@@ -595,37 +586,14 @@ function analyticsBuckets(period){
  const [year,month]=today.split("-").map(Number);
  return Array.from({length:6},(_,i)=>{const d=new Date(Date.UTC(year,month-1-(5-i),1,17));return {key:d.toISOString().slice(0,7),label:new Intl.DateTimeFormat("es-CO",{timeZone:"America/Bogota",month:"short",year:"2-digit"}).format(d)};});
 }
-async function loadAdminAnalytics(){
- if(staffRole!=="admin")return;
- const since=analyticsDateFromKey(analyticsShiftDay(analyticsDateKey(new Date()),-185)).toISOString();
- const [{data:visits,error:visitError},{data:bookings,error:bookingError}]=await Promise.all([
-  db.from("page_visits").select("session_id,visited_at").gte("visited_at",since).order("visited_at",{ascending:true}).limit(10000),
-  db.from("appointments").select("created_at,status").gte("created_at",since).order("created_at",{ascending:true}).limit(10000)
- ]);
- if(visitError)throw visitError;if(bookingError)throw bookingError;
- const visitRows=visits||[],bookingRows=bookings||[],uniqueVisitors=new Set(visitRows.map(v=>v.session_id)).size;
- const confirmed=bookingRows.filter(a=>["confirmed","completed"].includes(a.status)).length;
- const conversion=uniqueVisitors?bookingRows.length/uniqueVisitors*100:0;
- const metrics=[{label:"Visitantes aprox.",value:uniqueVisitors,detail:"Navegadores distintos · 6 meses"},{label:"Visitas registradas",value:visitRows.length,detail:"Una por navegador al día"},{label:"Reservas creadas",value:bookingRows.length,detail:"Solicitudes · 6 meses"},{label:"Citas confirmadas",value:confirmed,detail:"Confirmadas o completadas"}];
- document.getElementById("analyticsMetrics").innerHTML=metrics.map(m=>'<article class="analytics-metric"><span>'+m.label+'</span><strong>'+Number(m.value).toLocaleString("es-CO")+'</strong><small>'+m.detail+'</small></article>').join("");
- const buckets=analyticsBuckets(analyticsPeriod),vc=new Map(),bc=new Map();
- visitRows.forEach(v=>{const k=analyticsGroupKey(v.visited_at,analyticsPeriod);vc.set(k,(vc.get(k)||0)+1);});
- bookingRows.forEach(a=>{const k=analyticsGroupKey(a.created_at,analyticsPeriod);bc.set(k,(bc.get(k)||0)+1);});
- const max=Math.max(1,...buckets.flatMap(b=>[vc.get(b.key)||0,bc.get(b.key)||0]));
- document.getElementById("analyticsChartTitle").textContent=analyticsPeriod==="daily"?"Actividad diaria":analyticsPeriod==="weekly"?"Actividad semanal":"Actividad mensual";
- document.getElementById("analyticsChart").innerHTML=buckets.map(b=>{
-  const v=vc.get(b.key)||0,r=bc.get(b.key)||0;
-  return '<div class="analytics-chart-row"><div class="analytics-chart-label">'+b.label+'</div><div class="analytics-bars"><div class="analytics-bar-line"><span>Visitas</span><div class="analytics-track"><i class="visits" style="width:'+Math.max(v?3:0,v/max*100)+'%"></i></div><b>'+v+'</b></div><div class="analytics-bar-line"><span>Reservas</span><div class="analytics-track"><i class="bookings" style="width:'+Math.max(r?3:0,r/max*100)+'%"></i></div><b>'+r+'</b></div></div></div>';
- }).join("");
- document.getElementById("analyticsMessage").textContent="Conversión aproximada del periodo: "+conversion.toLocaleString("es-CO",{maximumFractionDigits:1})+"% (reservas ÷ visitantes aproximados).";
-}
+
 
 async function loadStaffData(){
  staffMessage.textContent="Cargando calendario, citas y pagos…";staffPayments.innerHTML="";staffAppointments.innerHTML="";staffCalendar.innerHTML="";
- const {data:appointments,error:aErr}=await db.from("appointments").select("id,customer_id,barber_id,starts_at,ends_at,status,payment_status,deposit_cop,service_name,price_cop").order("starts_at",{ascending:false}).limit(300);
+ const weekStart=new Date();weekStart.setHours(0,0,0,0);weekStart.setDate(weekStart.getDate()-((weekStart.getDay()+6)%7));const weekEnd=new Date(weekStart);weekEnd.setDate(weekEnd.getDate()+7);\n const {data:appointments,error:aErr}=await db.from("appointments").select("id,customer_id,barber_id,starts_at,ends_at,status,payment_status,deposit_cop,service_name,price_cop").gte("starts_at",weekStart.toISOString()).lt("starts_at",weekEnd.toISOString()).order("starts_at",{ascending:false}).limit(300);
  if(aErr)throw aErr;
  staffAppointmentsCache=appointments||[];
-  if(staffRole==="admin"){try{await loadAdminAnalytics();}catch(e){document.getElementById("analyticsMessage").textContent="No se pudieron cargar las estadísticas: "+(e.message||"Error de consulta");}}
+ 
  const todayKey=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Bogota",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
  const todayCount=staffAppointmentsCache.filter(a=>new Intl.DateTimeFormat("en-CA",{timeZone:"America/Bogota",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(a.starts_at))===todayKey&&a.status!=="cancelled").length;
  const pendingCount=staffAppointmentsCache.filter(a=>a.status==="pending").length;
@@ -726,11 +694,6 @@ async function reviewPayment(id,approve){
  if(error){staffMessage.textContent=error.message;return;}
  await loadStaffData();toast(approve?"Pago aprobado. La cita quedó confirmada.":"Comprobante rechazado.");
 }
-document.querySelectorAll("[data-analytics-period]").forEach(button=>button.addEventListener("click",()=>{
-  analyticsPeriod=button.dataset.analyticsPeriod;
-  document.querySelectorAll("[data-analytics-period]").forEach(item=>item.classList.toggle("active",item===button));
-  loadAdminAnalytics().catch(e=>document.getElementById("analyticsMessage").textContent=e.message||"No se pudo actualizar el gráfico.");
- }));
  document.getElementById("staffRefresh").addEventListener("click",()=>loadStaffData().catch(e=>staffMessage.textContent=e.message));
 document.getElementById("calendarPrev").addEventListener("click",()=>{calendarWeekOffset--;loadStaffData().catch(e=>staffMessage.textContent=e.message);});
 document.getElementById("calendarNext").addEventListener("click",()=>{calendarWeekOffset++;loadStaffData().catch(e=>staffMessage.textContent=e.message);});
