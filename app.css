@@ -392,3 +392,31 @@ body.staff-mode #manualBookingMessage{margin-top:12px}
  body.staff-mode .manual-booking-actions{display:grid;grid-template-columns:1fr}
  body.staff-mode .manual-booking-actions .staff-btn{width:100%}
 }
+
+/* Panel de estadísticas del administrador y tarjetas de cita compactas */
+body.staff-mode .admin-analytics{margin:22px 0 28px;padding:clamp(16px,2.5vw,24px);border:1px solid rgba(114,229,220,.24);border-radius:18px;background:linear-gradient(145deg,#142326,#0d1517)}
+.analytics-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.analytics-heading h3{font-size:19px;margin:7px 0 4px}.analytics-heading p{font-size:11px;color:#9eb2ae;margin:0;line-height:1.5}
+.analytics-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:#72e5dc14;color:#72e5dc;font-size:23px}
+.analytics-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.analytics-metric{min-width:0;padding:13px;border:1px solid #30484b;border-radius:12px;background:#0e191b;display:flex;flex-direction:column;gap:6px}
+.analytics-metric span{font-size:10px;color:#a9bcba}.analytics-metric strong{font-size:clamp(20px,2.6vw,28px);color:#f4fbf9;font-variant-numeric:tabular-nums}.analytics-metric small{font-size:9px;line-height:1.45;color:#829895}
+.analytics-toolbar{display:flex;gap:7px;margin:18px 0 13px}.analytics-toolbar button{flex:1;min-height:37px;border:1px solid #385256;border-radius:9px;background:#142124;color:#dcebe8;font-size:11px;font-weight:750}.analytics-toolbar button.active{background:#b7f1e9;color:#071214;border-color:#b7f1e9}
+.analytics-chart-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.analytics-chart-head strong{font-size:13px}.analytics-chart-head small{font-size:10px;color:#91a5a1}
+.analytics-chart{display:grid;gap:9px}.analytics-chart-row{display:grid;grid-template-columns:70px minmax(0,1fr);gap:10px;align-items:center}.analytics-chart-label{font-size:10px;color:#a9bcba;text-transform:capitalize}.analytics-bars{display:grid;gap:5px}
+.analytics-bar-line{display:grid;grid-template-columns:52px minmax(0,1fr) 24px;gap:6px;align-items:center}.analytics-bar-line>span{font-size:9px;color:#8fa5a1}.analytics-bar-line>b{font-size:10px;text-align:right;color:#d9e9e5;font-variant-numeric:tabular-nums}
+.analytics-track{height:7px;border-radius:99px;background:#233638;overflow:hidden}.analytics-track i{display:block;height:100%;border-radius:99px}.analytics-track i.visits{background:#72e5dc}.analytics-track i.bookings{background:#e8c47b}
+.analytics-footnote,.analytics-message{font-size:10px;line-height:1.6;color:#91a5a1;margin:13px 0 0}.analytics-message{color:#b8d8d2}.analytics-loading{font-size:11px;color:#91a5a1;padding:12px}
+body.staff-mode .staff-appointment-card{padding:10px 12px!important;margin:0!important;line-height:1.4!important;border-radius:12px!important;font-size:11px}
+body.staff-mode .appointment-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+body.staff-mode .appointment-card-top strong{font-size:13px!important;min-width:0;overflow-wrap:anywhere}
+body.staff-mode .appointment-card-top .staff-badge{flex:none;padding:3px 7px;font-size:9px}
+body.staff-mode .appointment-card-meta{font-size:10px;color:#a8bfbb;margin-top:4px;line-height:1.45}
+body.staff-mode .appointment-card-money{display:flex;flex-wrap:wrap;gap:5px 10px;align-items:center;margin-top:6px;font-size:10px;color:#a9bfbb}
+body.staff-mode .appointment-card-money b{font-size:11px;color:#f1fbf8}
+body.staff-mode .appointment-card-payment{font-size:9px;color:#8fa5a1;margin-top:4px}
+body.staff-mode .staff-appointment-card .staff-appointment-actions{display:flex!important;gap:6px;margin-top:8px!important}
+body.staff-mode .staff-appointment-card .staff-appointment-actions .staff-btn{flex:1;min-width:0;width:auto!important;min-height:32px;padding:0 7px;font-size:9px;border-radius:8px}
+body.staff-mode .staff-appointment-card>[data-whatsapp]{min-height:31px;padding:0 9px;font-size:9px;margin-top:7px}
+@media(max-width:760px){.analytics-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.analytics-metric{padding:11px}.analytics-chart-row{grid-template-columns:58px minmax(0,1fr);gap:7px}body.staff-mode .staff-appointment-card .staff-appointment-actions{display:grid!important;grid-template-columns:1fr 1fr}}
+@media(max-width:360px){.analytics-metric strong{font-size:21px}.analytics-chart-row{grid-template-columns:48px minmax(0,1fr)}.analytics-bar-line{grid-template-columns:43px minmax(0,1fr) 20px;gap:4px}}
