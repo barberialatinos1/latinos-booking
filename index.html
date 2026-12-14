@@ -590,7 +590,8 @@ function analyticsBuckets(period){
 
 async function loadStaffData(){
  staffMessage.textContent="Cargando calendario, citas y pagos…";staffPayments.innerHTML="";staffAppointments.innerHTML="";staffCalendar.innerHTML="";
- const weekStart=new Date();weekStart.setHours(0,0,0,0);weekStart.setDate(weekStart.getDate()-((weekStart.getDay()+6)%7));const weekEnd=new Date(weekStart);weekEnd.setDate(weekEnd.getDate()+7);\n const {data:appointments,error:aErr}=await db.from("appointments").select("id,customer_id,barber_id,starts_at,ends_at,status,payment_status,deposit_cop,service_name,price_cop").gte("starts_at",weekStart.toISOString()).lt("starts_at",weekEnd.toISOString()).order("starts_at",{ascending:false}).limit(300);
+ const weekStart=new Date();weekStart.setHours(0,0,0,0);weekStart.setDate(weekStart.getDate()-((weekStart.getDay()+6)%7));const weekEnd=new Date(weekStart);weekEnd.setDate(weekEnd.getDate()+7);
+ const {data:appointments,error:aErr}=await db.from("appointments").select("id,customer_id,barber_id,starts_at,ends_at,status,payment_status,deposit_cop,service_name,price_cop").gte("starts_at",weekStart.toISOString()).lt("starts_at",weekEnd.toISOString()).order("starts_at",{ascending:false}).limit(300);
  if(aErr)throw aErr;
  staffAppointmentsCache=appointments||[];
  
